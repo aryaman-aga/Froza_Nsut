@@ -326,6 +326,7 @@ TerrainSurface terrainSurface(vec3 wp) {
     vec2 gx = dX * tile, gy = dY * tile;
     vec4 alb; vec3 tn; vec3 arm;
     vec2 muv = uv; vec2 mgx2 = gx, mgy2 = gy; // projection used for the macro (large-scale) sample
+    vec3 mR = vec3(1.0, 0.0, 0.0), mU = vec3(0.0, 0.0, -1.0); // its world tangent (u) and bitangent (image up)
     if (kw[k] <= 0.0) continue;
 #if defined(TERRAIN_TRIPLANAR) && !defined(TERRAIN_FAR)
     if (li == 2 && steep > 0.0) {
@@ -364,9 +365,11 @@ TerrainSurface terrainSurface(vec3 wp) {
       if (triW.x > triW.y && triW.x >= triW.z) {
         float sx = N.x < 0.0 ? -1.0 : 1.0;
         muv = vec2(-sx * wp.z, -wp.y) * tile; mgx2 = vec2(-sx * dPx.z, -dPx.y) * tile; mgy2 = vec2(-sx * dPy.z, -dPy.y) * tile;
+        mR = vec3(0.0, 0.0, -sx); mU = vec3(0.0, 1.0, 0.0);
       } else if (triW.z > triW.y) {
         float sz = N.z < 0.0 ? -1.0 : 1.0;
         muv = vec2(sz * wp.x, -wp.y) * tile; mgx2 = vec2(sz * dPx.x, -dPx.y) * tile; mgy2 = vec2(sz * dPy.x, -dPy.y) * tile;
+        mR = vec3(sz, 0.0, 0.0); mU = vec3(0.0, 1.0, 0.0);
       }
       normalK[k] = normalize(tn);
     } else
@@ -393,6 +396,13 @@ TerrainSurface terrainSurface(vec3 wp) {
       float r = dot(macroA, vec3(0.3, 0.5, 0.2)) / max(dot(avgA, vec3(0.3, 0.5, 0.2)), 1e-3);
       r = pow(r, li == 2 || li == 3 ? 1.7 : 1.3); // photo textures are flat at 40 m; rock and scree get a bit more
       alb.rgb *= clamp(mix(1.0, r, 0.7), 0.5, 1.5);
+#ifndef TERRAIN_FAR
+      if (li == 2 || li == 3) {
+        // Rock and scree also get the large-scale normal: ledges and bulges at ~40 m on faces and slopes.
+        vec3 mt = textureGrad(tLayerNormal, vec3(muv * MS + 0.29, layer), mgx2 * MS, mgy2 * MS).xyz * 2.0 - 1.0;
+        normalK[k] = normalize(normalK[k] + (mR * mt.x + mU * mt.y) * 0.9);
+      }
+#endif
     }
 #endif
     albedoK[k] = alb.rgb;
