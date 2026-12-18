@@ -2,6 +2,28 @@
 
 Written on 18 Dec 2026 by the cloud session that started the build. Read `CLAUDE.md` first for the project's standing rules.
 
+## Status on 19 Dec 2026: v0.1 tagged (driving only)
+
+Sections 1–3 are done; the task table in section 6 predates this. Read this first.
+
+- **Batch 1 (Tasks 7, 8, 5) is built and reviewed.** See docs/progress/T5.md, T7.md and T8.md. The Task 10–13 browser checks passed; results are at the end of their progress notes.
+- **Checked on the owner's MacBook Air M2 (60 Hz display):**
+  - 157 tests and the typecheck pass;
+  - autopilot drives at Vellhaven, the lakeshore, the pass, the forest and the gorge, on all four presets, keep the car on the ground;
+  - chase, far, hood and cockpit cameras, handbrake and reset to road work;
+  - the console shows no errors.
+- **Performance:** only low holds 60 fps on the M2, so the auto preset picks low there (`PRESET_COST` medium 3.6).
+  - Medium runs 48–50 fps at 1280×720 and 31–43 fps at 1920×1080.
+  - The cost is the terrain fragment shader (`terrainSurface()`), plus a frame-time spike every 5–6 frames whose cause isn't found yet.
+  - Details are in docs/progress/T7.md, "Performance pass (19 Dec)".
+- **Known gaps in v0.1:**
+  - no trees yet: Task 9 is in batch 2;
+  - the owner hasn't yet listened to the engine sound or driven with a gamepad;
+  - the Retina native size (2560×1664) hasn't been measured;
+  - Chrome's Energy Saver caps every page at 30 fps on battery at 20% or less.
+- **Next, by the owner's decision:** the add-ons come before scenery and challenges. The owner asked for "the add-ons we talked about", read as batch 4. Run 16a–d together with 17a and 18a, then 17b, then 18b.
+- **When the account's usage limit runs out:** stop and don't resume automatically. Pass `stopOnFailure: true` to tools/workflows/build.js.
+
 ## What happened
 
 - The design and plans were approved, then about twenty builder agents worked in parallel in a cloud container. After about 50 minutes, the account's usage limit stopped all of them mid-task.
