@@ -41,7 +41,8 @@ function cdnLibraries(): Plugin {
 export default defineConfig({
   base: './',
   publicDir: 'public',
-  plugins: [cdnLibraries()],
+  // TARNWALD_LOCAL_LIBS=1 bundles the libraries instead (for checking a build offline; never published).
+  plugins: process.env.TARNWALD_LOCAL_LIBS ? [] : [cdnLibraries()],
   build: {
     outDir: 'dist',
     assetsDir: 'app',
