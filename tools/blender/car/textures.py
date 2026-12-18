@@ -256,7 +256,7 @@ def apply_textures(M, log=print):
         "disc_nor": _save("disc_nor", lambda: disc_maps()[1]),
     }
     mats.attach_maps(M["Rubber"], normal=paths["rubber"], normal_strength=1.0)
-    mats.attach_maps(M["Interior_Leather"], normal=paths["leather"], normal_strength=0.6)
+    mats.attach_maps(M["Interior_Leather"], normal=paths["leather"], normal_strength=0.35)
     mats.attach_maps(M["Interior_Alcantara"], normal=paths["alcantara"], normal_strength=1.0)
     mats.attach_maps(M["GaugeScreen"], emissive=paths["gauge"])
     mats.attach_maps(M["Disc"], albedo=paths["disc_alb"], normal=paths["disc_nor"])

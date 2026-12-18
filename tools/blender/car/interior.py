@@ -201,8 +201,8 @@ def dashboard(M, S, parts):
     from lights import _disc
     for side in (1, -1):
         c = (side * 0.67, 0.815, 0.268)
-        parts.append(_disc(f"VentRing_{side}", c, (0, 0.15, -1), 0.040, 0.031, M["Chrome"], n=40))
-        parts.append(_disc(f"VentCore_{side}", (c[0], c[1] + 0.0013, c[2] + 0.008), (0, 0.15, -1), 0.031, 0.0, M["Trim_Black"], n=40))
+        parts.append(_disc(f"VentRing_{side}", c, (0, 0.15, -1), 0.034, 0.029, M["Chrome"], n=40))
+        parts.append(_disc(f"VentCore_{side}", (c[0], c[1] + 0.0013, c[2] + 0.008), (0, 0.15, -1), 0.030, 0.0, M["Trim_Black"], n=40))
 
 
 def gauge_cluster(M, S, parts):

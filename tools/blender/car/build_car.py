@@ -104,6 +104,23 @@ def build(args):
     for name, p in (("CAM_Cockpit", (0.37, 1.06, -0.30)), ("CAM_Hood", (0.0, 1.12, 0.55)), ("CAM_Bumper", (0.0, 0.45, 2.30))):
         empty_at(name, gv(*p), size=0.05)
     log("sockets placed")
+    merge_children(("Trim", "Interior", "SteeringWheel"), keep={"GaugeScreen"})
+
+
+def merge_children(parents, keep=()):
+    """Join the many small static meshes under each parent into one object (one glTF mesh, one primitive per
+    material): ~100 objects -> a few dozen draw calls. Contract nodes listed in `keep` stay separate."""
+    from geom import join
+    for pn in parents:
+        par = bpy.data.objects.get(pn)
+        if par is None:
+            continue
+        kids = [o for o in par.children if o.type == "MESH" and o.name not in keep and not o.children]
+        if len(kids) < 2:
+            continue
+        ob = join(kids, f"{pn}Mesh")
+        ob.data.name = f"{pn}Mesh"
+        log(f"merged {len(kids)} meshes under {pn} into {ob.name} ({len(ob.data.materials)} materials)")
 
 
 def placeholder_lights(M):
