@@ -1,0 +1,1236 @@
+{
+ "models": {
+  "guardrail_4m": {
+   "file": "models/roadkit.glb.png",
+   "node": "guardrail_4m",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.42,
+      0.8,
+      4.0
+     ],
+     "offset": [
+      0.0,
+      0.4,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.218,
+     -0.9,
+     -2.16
+    ],
+    "max": [
+     0.218,
+     0.756,
+     2.16
+    ]
+   },
+   "castShadow": true
+  },
+  "guardrail_end": {
+   "file": "models/roadkit.glb.png",
+   "node": "guardrail_end",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.42,
+      0.72,
+      1.36
+     ],
+     "offset": [
+      0.0,
+      0.36,
+      0.06
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.232,
+     -0.9,
+     -0.91
+    ],
+    "max": [
+     0.232,
+     0.756,
+     0.77
+    ]
+   },
+   "castShadow": true
+  },
+  "parapet_4m": {
+   "file": "models/roadkit.glb.png",
+   "node": "parapet_4m",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.5,
+      0.7,
+      4.0
+     ],
+     "offset": [
+      0.0,
+      0.35,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.25,
+     -0.8,
+     -2.25
+    ],
+    "max": [
+     0.25,
+     0.7,
+     2.25
+    ]
+   },
+   "castShadow": true
+  },
+  "delineator": {
+   "file": "models/roadkit.glb.png",
+   "node": "delineator",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 1.0,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.05,
+     -0.35,
+     -0.064
+    ],
+    "max": [
+     0.05,
+     1.0,
+     0.063
+    ]
+   },
+   "castShadow": false
+  },
+  "chevron_left": {
+   "file": "models/roadkit.glb.png",
+   "node": "chevron_left",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 1.6,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.4,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.4,
+     1.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "chevron_right": {
+   "file": "models/roadkit.glb.png",
+   "node": "chevron_right",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 1.6,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.4,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.4,
+     1.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_curve_left": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_curve_left",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_curve_right": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_curve_right",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_hairpins": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_hairpins",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_steep": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_steep",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_cattle": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_cattle",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_vellhaven": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_vellhaven",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_hofstetten": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_hofstetten",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_kaltenjoch": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_kaltenjoch",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_mirrenwald": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_mirrenwald",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_sonnhang": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_sonnhang",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_grauspitz": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_grauspitz",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_ilsbach": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_ilsbach",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_steinbogen": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_steinbogen",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_a": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_a",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_b": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_b",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_c": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_c",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_d": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_d",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_e": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_e",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_f": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_f",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "snow_pole": {
+   "file": "models/roadkit.glb.png",
+   "node": "snow_pole",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.5,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.022,
+     -0.4,
+     -0.022
+    ],
+    "max": [
+     0.022,
+     2.5,
+     0.022
+    ]
+   },
+   "castShadow": false
+  },
+  "km_stone": {
+   "file": "models/roadkit.glb.png",
+   "node": "km_stone",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250.0
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.35,
+      0.67,
+      0.25
+     ],
+     "offset": [
+      0.0,
+      0.335,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.185,
+     -0.3,
+     -0.13
+    ],
+    "max": [
+     0.185,
+     0.665,
+     0.13
+    ]
+   },
+   "castShadow": true
+  }
+ }
+}
