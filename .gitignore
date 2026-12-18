@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.venv/
+assets-src/cache/
+*.log
+.DS_Store
+tools/**/__pycache__/
