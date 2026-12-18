@@ -310,9 +310,15 @@ describe('roads', () => {
       w.groundAt(0.5, -100.5, y, g, hh);
       expect(g.height).toBeCloseTo(y > 20 ? 30 : 5 + 0.02 * -100.5 - 0.03 * 0.5, 3);
     }
-    // outside the bridge range the road is solid whatever yRef is
-    w.groundAt(-100, -101, 10, g);
+    // outside the bridge range: a car that sank up to LIFT (1.5 m) under a road surface is lifted back onto it
+    w.groundAt(-100, -101, 28.5, g);
     expect(g.height).toBeCloseTo(30, 3); expect(g.onRoad).toBe(true); expect(g.onBridge).toBe(false);
+    // ... but surfaces far above are out of reach (synthetic: real terrain sits just under every road)
+    w.groundAt(-100, -101, 10, g);
+    expect(g.height).toBeCloseTo(0, 1); expect(g.onRoad).toBe(false);
+    // ground level under a bridge: the terrain (or the road beneath), never the deck
+    expect(w.surfaceAt(30, -101)).toBe(Surface.Grass);
+    expect(w.surfaceAt(0, -101)).toBe(Surface.Asphalt);
     const h = hit();
     w.roads.nearest(20, -101, h);
     expect(h.onBridge).toBe(true);
@@ -320,6 +326,57 @@ describe('roads', () => {
     expect(h.onBridge).toBe(false);
     w.roads.nearest(30, -101, h);
     expect(h.road).toBe(1); expect(h.onBridge).toBe(true);
+  });
+
+  it('hinted and unhinted groundAt agree', () => {
+    const w = makeWorld();
+    const g1 = sample(), g2 = sample(), h = hit();
+    let x = -3, z = -195, n = 0;
+    for (let k = 0; k < 20000; k++) {
+      // a wandering path that crosses road 0, the bridge road and open ground
+      x += Math.sin(k * 0.013) * 0.9; z += 0.4;
+      if (z > 195) { z = -195; x = (k % 7) * 3 - 9; }
+      const y = k % 3 === 0 ? 40 : 5 + 0.02 * z + 0.3;
+      w.groundAt(x, z, y, g1);
+      w.groundAt(x, z, y, g2, h);
+      expect(g2.height).toBe(g1.height);
+      expect(g2.surface).toBe(g1.surface);
+      expect(g2.onBridge).toBe(g1.onBridge);
+      n++;
+    }
+    expect(n).toBe(20000);
+  });
+
+  it('junction overlaps: the road the point is well inside of; surfaces out of reach are ignored', () => {
+    // main road east at z = 0, y = 10; a branch leaving its centreline at x = 0 heading south-east at 15 degrees,
+    // climbing 10 %; another branch from the same node climbing steeply (40 %, unrealistic) to check the reach rule
+    const main = samples(101, (k) => [-100 + 2 * k, 10, 0, 0]);
+    const a = 15 * Math.PI / 180;
+    const branch = samples(40, (k) => [2 * k * Math.cos(a), 10 + 0.2 * k, 2 * k * Math.sin(a), 0]);
+    const steep = samples(40, (k) => [-2 * k * Math.cos(a), 10 + 0.8 * k, 2 * k * Math.sin(a), 0]);
+    const roads = {
+      roads: [
+        { id: 0, name: 'Main', kind: 'asphalt', width: 7, shoulder: 0.8, samples: main, bridges: [], startNode: 0, endNode: 1 },
+        { id: 1, name: 'Branch', kind: 'gravel', width: 4.5, shoulder: 0.4, samples: branch, bridges: [], startNode: 2, endNode: 3 },
+        { id: 2, name: 'Steep', kind: 'dirt', width: 3.5, shoulder: 0.3, samples: steep, bridges: [], startNode: 2, endNode: 4 },
+      ],
+      nodes: [],
+    };
+    const w = makeWorld({ roads });
+    const g = sample();
+    // on the main road near the junction, inside the branch's footprint too: the main road (the branch ends here)
+    w.groundAt(3, 1.5, 10.3, g);
+    expect(g.height).toBeCloseTo(10, 3); expect(g.surface).toBe(Surface.Asphalt);
+    // 20 m down the branch, off the main road: the branch
+    w.groundAt(20 * Math.cos(a), 20 * Math.sin(a), 12.3, g);
+    expect(g.height).toBeCloseTo(12, 2); expect(g.surface).toBe(Surface.Gravel);
+    // where the steep road overlaps the main road's edge it is out of reach from the main road...
+    const px = -6 * Math.cos(a), pz = 6 * Math.sin(a);
+    w.groundAt(px, pz, 10.3, g);
+    expect(g.height).toBeCloseTo(10, 3); expect(g.surface).toBe(Surface.Asphalt);
+    // ... but a car on the steep road stays on it
+    w.groundAt(px, pz, 12.4 + 0.3, g);
+    expect(g.height).toBeCloseTo(12.4, 2); expect(g.surface).toBe(Surface.Dirt);
   });
 
   it('accepts minimal or broken road data without throwing', () => {

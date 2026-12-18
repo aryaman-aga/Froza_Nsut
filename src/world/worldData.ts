@@ -402,7 +402,7 @@ class WorldImpl implements World {
 
   surfaceAt(x: number, z: number): Surface {
     const th = this.heightAt(x, z);
-    this.roads.ground(x, z, -Infinity, th, this.rg);
+    this.roads.ground(x, z, Infinity, th, this.rg, undefined, false); // ground level: any road footprint, no decks
     return this.rg.kind === 1 && this.rg.height >= th - 0.02 ? this.rg.surface : this.terrainSurface(x, z);
   }
 

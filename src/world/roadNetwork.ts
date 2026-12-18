@@ -26,6 +26,10 @@ export const BRIDGE_HALF_WIDTH = 4.25;
 const END_EPS = 0.01;
 /** Overlapping road surfaces within this height (m) are a junction (prefer the road the point is well inside). */
 const JUNCTION_TIE = 1.5;
+/** A car up to this far (m) below a non-bridge road surface (beyond the usual 0.5 m reach) is lifted back onto it. */
+const LIFT = 1.5;
+/** Most roads considered under one point (per-query scratch capacity). */
+const CANDIDATES = 16;
 
 const KINDS: readonly RoadKind[] = ['asphalt', 'asphalt_old', 'cobble', 'gravel', 'dirt'];
 const KIND_SURFACE: Record<RoadKind, Surface> = {
@@ -219,6 +223,12 @@ export class RoadNetworkImpl implements RoadNetwork {
   // probe scratch (written by probe())
   private pD2 = 0; private pD = 0; private pU = 0; private pT = 0; private pS = 0; private pBank = 0; private pYc = 0;
   private pH = 0; private pBridge = false;
+  /** ground(): whether bridge decks count (false = ground level only). */
+  private decks = true;
+  // ground() candidate scratch, one slot per road
+  private cRoad = new Int32Array(CANDIDATES); private cG = new Int32Array(CANDIDATES); private cType = new Int8Array(CANDIDATES);
+  private cH = new Float64Array(CANDIDATES); private cD = new Float64Array(CANDIDATES); private cU = new Float64Array(CANDIDATES);
+  private cBank = new Float64Array(CANDIDATES); private cS = new Float64Array(CANDIDATES); private cBridge = new Uint8Array(CANDIDATES);
 
   constructor(roads: RoadData[], nodes: RoadNode[]) {
     this.roads = roads;
@@ -445,8 +455,9 @@ export class RoadNetworkImpl implements RoadNetwork {
   }
 
   /**
-   * Classify point (x, z) against segment g. Returns 0 (not on this road), 1 (on its surface or bridge deck, usable),
-   * 2 (on its skirt ramp; pH = edge height), 3 (on a bridge deck that is above yRef + 0.5: not usable).
+   * Classify point (x, z) against segment g. Returns 0 (not on this road), 1 (on its surface or bridge deck, at or
+   * below yRef + 0.5: usable), 2 (on its skirt ramp; pH = edge height), 3 (surface or deck above yRef + 0.5: not
+   * usable), 4 (a non-bridge road surface less than LIFT above that: usable only to lift a sunken car back up).
    */
   private probe(g: number, x: number, z: number, yRef: number): number {
     const v0 = this.segV0[g];
@@ -470,13 +481,16 @@ export class RoadNetworkImpl implements RoadNetwork {
     this.pD = d; this.pU = u; this.pT = t; this.pS = s; this.pBank = bank; this.pYc = yc;
     const hw = this.rHw[ri];
     if (this.rBridges[ri].length > 0 && this.inBridge(ri, s)) {
-      if (d > this.rDeckHw[ri]) return 0;
+      if (d > this.rDeckHw[ri] || !this.decks) return 0;
       this.pBridge = true;
       this.pH = yc + bank * u;
       return yRef + 0.5 >= this.pH ? 1 : 3;
     }
     this.pBridge = false;
-    if (d <= hw) { this.pH = yc + bank * u; return 1; }
+    if (d <= hw) {
+      this.pH = yc + bank * u;
+      return yRef + 0.5 >= this.pH ? 1 : yRef + 0.5 + LIFT >= this.pH ? 4 : 3;
+    }
     if (d <= hw + SKIRT) { this.pH = yc + bank * (u >= 0 ? hw : -hw); return 2; }
     return 0;
   }
@@ -493,13 +507,17 @@ export class RoadNetworkImpl implements RoadNetwork {
   }
 
   /**
-   * The road part of World.groundAt: the road or bridge-deck surface under (x, z) usable from yRef
-   * (decks only when yRef + 0.5 >= deck), or the skirt ramp beside a road blended to terrain height `th`.
+   * The road part of World.groundAt: the highest road or bridge-deck surface under (x, z) at or below yRef + 0.5
+   * (overlapping surfaces within JUNCTION_TIE of each other are a junction: the road the point is well inside of
+   * wins, then the nearer centreline); else a non-bridge road surface less than LIFT above that (a car that sank
+   * under a road is lifted back); else the skirt ramp beside a road, blended to terrain height `th`.
    * Updates `hint` (if given) with the road hit it used (or a nearby road, or road = -1 when none is near).
+   * `decks = false` ignores bridge decks (what lies at ground level).
    */
-  ground(x: number, z: number, yRef: number, th: number, res: RoadGround, hint?: RoadHit): void {
+  ground(x: number, z: number, yRef: number, th: number, res: RoadGround, hint?: RoadHit, decks = true): void {
     res.kind = 0;
     res.onBridge = false;
+    this.decks = decks;
     const nx = this.nx;
     const ci = Math.floor((x - this.gx0) / this.cs), cj = Math.floor((z - this.gz0) / this.cs);
     if (!(ci >= 0 && cj >= 0 && ci < nx && cj < this.nz)) { // also NaN
@@ -507,71 +525,88 @@ export class RoadNetworkImpl implements RoadNetwork {
       return;
     }
     const c = cj * nx + ci;
-    // Fast path: the hinted road is the only road in this cell.
+    // Fast path: the hinted road is the only road in this cell; its closest segment near the hint decides.
     if (hint !== undefined && hint !== null && hint.road >= 0) {
       const ri = this.indexOf(hint.road);
       if (ri >= 0 && this.cellSingle[c] === ri) {
         const g = this.walk(ri, hint.index, x, z);
         const type = this.probe(g, x, z, yRef);
         if (type !== 0) {
-          if (type === 1) this.surface(g, res);
-          else if (type === 2) this.skirt(g, th, res);
+          if (type === 1 || type === 4) this.surfaceFromProbe(g, res);
+          else if (type === 2) this.skirtFromProbe(g, th, res);
           this.fill(g, x, z, hint);
           return;
         }
       }
     }
-    // Full scan of the cell.
-    let bestType = 0, bestG = -1, bestH = 0, bestD = 0, bestEnd = 0, bestBank = 0, bestBridge = false;
-    let nearG = -1, nearD2 = Infinity;
+    // Full scan of the cell: per road, the closest segment that holds the point; then choose between roads.
+    const cRoad = this.cRoad, cG = this.cG, cType = this.cType, cH = this.cH, cD = this.cD, cU = this.cU;
+    const cBank = this.cBank, cS = this.cS, cBridge = this.cBridge;
+    let nc = 0, nearG = -1, nearD2 = Infinity;
     const segs = this.cellSegs;
     for (let p = this.cellStart[c], e = this.cellStart[c + 1]; p < e; p++) {
       const g = segs[p];
       const type = this.probe(g, x, z, yRef);
       if (this.pD2 < nearD2) { nearD2 = this.pD2; nearG = g; }
-      if (type === 1) {
-        const ri = this.segRoad[g];
-        const end = Math.min(this.pS, this.rLen[ri] - this.pS, 20);
-        let take = bestType !== 1;
-        if (!take) {
-          if (this.pH > bestH + JUNCTION_TIE) take = true;
-          else if (this.pH >= bestH - JUNCTION_TIE) {
-            // junction: prefer the road the point is well inside of (not near its end), then the nearer centreline
-            take = end > bestEnd + 0.5 || (end >= bestEnd - 0.5 && this.pD < bestD);
-          }
-        }
-        if (take) {
-          bestType = 1; bestG = g; bestH = this.pH; bestD = this.pD; bestEnd = end; bestBank = this.pBank; bestBridge = this.pBridge;
-        }
-      } else if (type === 2 && bestType !== 1) {
-        const ri = this.segRoad[g];
-        const edge = this.pH;
-        if (th < edge) {
-          const h = edge + (th - edge) * ((this.pD - this.rHw[ri]) / SKIRT);
-          if (bestType !== 2 || h > bestH) {
-            bestType = 2; bestG = g; bestH = h; bestD = this.pD;
-            bestBank = ((th - edge) / SKIRT) * (this.pU >= 0 ? 1 : -1);
-          }
-        }
+      if (type === 0) continue;
+      const ri = this.segRoad[g];
+      let k = 0;
+      while (k < nc && cRoad[k] !== ri) k++;
+      if (k === nc) {
+        if (nc === CANDIDATES) continue;
+        nc++;
+        cRoad[k] = ri;
+        cD[k] = Infinity;
+      }
+      if (this.pD < cD[k]) {
+        cG[k] = g; cType[k] = type; cH[k] = this.pH; cD[k] = this.pD; cU[k] = this.pU; cBank[k] = this.pBank;
+        cS[k] = this.pS; cBridge[k] = this.pBridge ? 1 : 0;
       }
     }
-    if (bestType === 1) {
-      this.normal(bestG, bestBank, res);
-      res.kind = 1;
-      res.height = bestH;
-      res.surface = this.rSurface[this.segRoad[bestG]] as Surface;
-      res.onBridge = bestBridge;
-    } else if (bestType === 2) {
-      this.normal(bestG, bestBank, res);
-      res.kind = 2;
-      res.height = bestH;
-      res.surface = this.rSurface[this.segRoad[bestG]] as Surface;
+    let best = -1, bestEnd = 0;
+    for (let k = 0; k < nc; k++) {
+      if (cType[k] !== 1) continue;
+      const end = Math.min(cS[k], this.rLen[cRoad[k]] - cS[k], 20);
+      let take = best < 0;
+      if (!take) {
+        if (cH[k] > cH[best] + JUNCTION_TIE) take = true;
+        else if (cH[k] >= cH[best] - JUNCTION_TIE) {
+          // junction: prefer the road the point is well inside of (not near its end), then the nearer centreline
+          take = end > bestEnd + 0.5 || (end >= bestEnd - 0.5 && cD[k] < cD[best]);
+        }
+      }
+      if (take) { best = k; bestEnd = end; }
     }
-    if (hint) this.fill(bestG >= 0 ? bestG : nearG, x, z, hint);
+    if (best < 0) { // lift a sunken car back onto the lowest road just above it
+      for (let k = 0; k < nc; k++) if (cType[k] === 4 && (best < 0 || cH[k] < cH[best])) best = k;
+    }
+    if (best >= 0) {
+      this.normal(cG[best], cBank[best], res);
+      res.kind = 1;
+      res.height = cH[best];
+      res.surface = this.rSurface[cRoad[best]] as Surface;
+      res.onBridge = cBridge[best] === 1;
+    } else {
+      // skirt ramps: the highest, where the terrain is below the road edge
+      let bh = -Infinity;
+      for (let k = 0; k < nc; k++) {
+        if (cType[k] !== 2 || !(th < cH[k])) continue;
+        const h = cH[k] + (th - cH[k]) * ((cD[k] - this.rHw[cRoad[k]]) / SKIRT);
+        if (h > bh) { bh = h; best = k; }
+      }
+      if (best >= 0) {
+        const slope = ((th - cH[best]) / SKIRT) * (cU[best] >= 0 ? 1 : -1);
+        this.normal(cG[best], slope, res);
+        res.kind = 2;
+        res.height = bh;
+        res.surface = this.rSurface[cRoad[best]] as Surface;
+      }
+    }
+    if (hint) this.fill(best >= 0 ? cG[best] : nc > 0 ? cG[0] : nearG, x, z, hint);
   }
 
   /** res = the usable surface found by the last probe() of segment g. */
-  private surface(g: number, res: RoadGround) {
+  private surfaceFromProbe(g: number, res: RoadGround) {
     this.normal(g, this.pBank, res);
     res.kind = 1;
     res.height = this.pH;
@@ -580,7 +615,7 @@ export class RoadNetworkImpl implements RoadNetwork {
   }
 
   /** res = the skirt ramp found by the last probe() of segment g, blended to terrain height th. */
-  private skirt(g: number, th: number, res: RoadGround) {
+  private skirtFromProbe(g: number, th: number, res: RoadGround) {
     const edge = this.pH;
     if (!(th < edge)) return; // terrain at or above the road edge: plain terrain
     const k = (th - edge) / SKIRT;
