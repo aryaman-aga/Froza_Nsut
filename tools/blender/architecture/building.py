@@ -268,7 +268,7 @@ class Building:
                     p0 = oo + u * a + V(0, 0, z1)
                     mb.face([p0, p0 + u * (b - a), p0 + u * (b - a) - n * off, p0 - n * off], mat, out=(0, 0, 1))
             if logs and lod == 0:
-                self._logs(mb, fac, z0, min(z1, self.z_eave), off)
+                self._logs(mb, fac, z0, min(z1, self.z_eave), off, mat)
             if mat.startswith("Timber") and bi > 0 and lod == 0 and off > 0 and z0 < top - 1e-3:
                 p0 = oo - u * 0.06 + V(0, 0, z0)
                 self._beam_along(mb, p0, u, n, ow + 0.12, z0, 0.2, 0.06, "Timber", self.timber_tint)
@@ -293,7 +293,7 @@ class Building:
         mb.face([P[0], P[3], top[3], top[0]], mat, out=-u, tint=tint)
         mb.face([P[1], P[2], top[2], top[1]], mat, out=u, tint=tint)
 
-    def _logs(self, mb, fac, z0, z1, off):
+    def _logs(self, mb, fac, z0, z1, off, mat="Timber"):
         """Log-end joints at the corners of a timber storey (only from the front/back facades to
         avoid doubles)."""
         if fac not in ("front", "back"):
@@ -309,11 +309,11 @@ class Building:
                 if k % 2 == 0:
                     # this facade's log sticks out past the corner along the wall direction
                     c = corner + outdir * (off + 0.11) + n * (off * 0.5 - 0.04) + V(0, 0, course / 2 - 0.01)
-                    mb.obox(c, u, n, V(0, 0, 1), 0.11, 0.09, course / 2 - 0.012, "Timber", tint=self.timber_tint, skip=())
+                    mb.obox(c, u, n, V(0, 0, 1), 0.11, 0.09, course / 2 - 0.012, mat, tint=self.timber_tint, skip=())
                 else:
                     # the side wall's log sticks out forward past this facade
                     c = corner + n * (off + 0.11) + outdir * (off * 0.5 - 0.04) + V(0, 0, course / 2 - 0.01)
-                    mb.obox(c, n, u, V(0, 0, 1), 0.11, 0.09, course / 2 - 0.012, "Timber", tint=self.timber_tint, skip=())
+                    mb.obox(c, n, u, V(0, 0, 1), 0.11, 0.09, course / 2 - 0.012, mat, tint=self.timber_tint, skip=())
             z += course
             k += 1
 

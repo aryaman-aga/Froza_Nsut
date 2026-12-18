@@ -350,6 +350,12 @@ class MB:
             ob.parent = parent
         return ob
 
+    def translate(self, d, start=0):
+        """Move faces added since index `start` by d."""
+        d = V(d)
+        for f in self.faces[start:]:
+            f.pts = [p + d for p in f.pts]
+
     def tris(self) -> int:
         return sum(len(f.pts) - 2 for f in self.faces)
 

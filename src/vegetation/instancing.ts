@@ -3,7 +3,8 @@
  *
  * A batch draws one baked geometry (one LOD part, one material) for many instances with compact per-instance
  * attributes instead of 4×4 matrices:
- *   iPosScale (x, y, z, uniform scale), iQuat (rotation quaternion), iMisc (rand 0..1, birth time s, -, -).
+ *   iPosScale (x, y, z, uniform scale), iQuat (rotation quaternion),
+ *   iMisc (rand 0..1, birth time s, per-instance far limit m (0 = none), -).
  * The material is a clone of the source material with an onBeforeCompile patch that
  *   - transforms the vertex by the instance (position, normal, tangent),
  *   - applies wind sway (vegetation; `_wind` vertex attribute or a height fallback, architecture §6),
@@ -18,6 +19,7 @@ import {
   BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Material, Mesh, MeshDepthMaterial,
   MeshStandardMaterial, ShaderChunk, Vector3, Vector4, type BufferGeometry, type IUniform, type WebGLProgramParametersWithUniforms,
 } from 'three';
+import { WIND_GLSL } from './wind';
 
 /** Uniforms shared by every batch material (owned by the vegetation/props systems, updated per frame). */
 export interface SharedUniforms {
@@ -61,32 +63,7 @@ uniform float uBirthFade;
 flat varying vec3 vVegFade;
 vec3 vegRot( vec4 q, vec3 v ) { vec3 t = 2.0 * cross( q.xyz, v ); return v + q.w * t + cross( q.xyz, t ); }
 float vegStep( float e, float w, float x ) { return w > 0.001 ? smoothstep( e - w, e + w, x ) : step( e, x ); }
-#ifdef VEG_WIND
-uniform vec3 uWind;
-uniform vec3 uWindParams;
-#ifdef VEG_WIND_ATTR
-attribute vec3 _wind;
-#endif
-vec3 vegWind( vec3 base, vec3 local, vec3 w, vec3 n, float rnd ) {
-  float ws = length( uWind.xz );
-  if ( ws < 1e-4 ) return vec3( 0.0 );
-  vec2 d = uWind.xz / ws;
-  float t = uTime;
-  // Gust waves travel along the wind across the landscape; each plant adds its own phase.
-  float ph = dot( base.xz, d ) * 0.045 - t * 1.3;
-  float gust = 0.6 + 0.4 * sin( ph ) * sin( ph * 0.41 + 1.7 ) + uWind.y * 0.3 * sin( ph * 0.23 + 0.5 );
-  float sway = ws * uWindParams.x * ( 0.7 * gust + 0.22 * sin( t * ( 1.3 + rnd * 0.6 ) + rnd * 6.2831 ) );
-  float h = max( uWindParams.y, 0.3 );
-  float bend = w.x * w.x * sway * h * 0.018;
-  vec3 off = vec3( d.x, 0.0, d.y ) * bend;
-  // Small sideways ellipse and a drop that keeps branch length roughly constant.
-  off += vec3( -d.y, 0.0, d.x ) * bend * 0.25 * sin( t * 0.9 + rnd * 4.0 );
-  off.y -= bend * bend / ( 2.0 * max( length( local.xz ) + local.y, 0.5 ) );
-  // Leaf flutter along the normal.
-  float fl = sin( t * ( 7.0 + 3.0 * w.z ) + w.z * 6.2831 + base.x * 0.21 ) * w.y * uWindParams.z * ws * 0.035;
-  return off + n * fl;
-}
-#endif
+${WIND_GLSL}
 `;
 
 /** Vertex body injected right after <begin_vertex>. Expects `objectNormal` only in the main material. */
@@ -105,7 +82,9 @@ function vertexTransform(hasNormal: boolean): string {
   #endif
   float vegDist = distance( uVegCam, iPosScale.xyz );
   float vegFi = uLodBand.x > 0.0 ? vegStep( uLodBand.x, uLodBand.z, vegDist ) : 1.0;
-  float vegFo = 1.0 - vegStep( uLodBand.y, uLodBand.w, vegDist );
+  // Per-instance far limit (iMisc.z > 0): thins ground cover and small things out gradually with distance.
+  float vegFar = iMisc.z > 0.0 ? min( uLodBand.y, iMisc.z ) : uLodBand.y;
+  float vegFo = 1.0 - vegStep( vegFar, uLodBand.w, vegDist );
   float vegFb = uBirthFade > 0.0 ? clamp( ( uTime - iMisc.y ) / uBirthFade, 0.0, 1.0 ) : 1.0;
   vVegFade = vec3( 1.0 - vegFi, vegFo * vegFb, iMisc.x );
   bool vegCulled = vVegFade.y <= vVegFade.x || iPosScale.w <= 0.0;
@@ -304,12 +283,12 @@ export class InstanceStore {
   }
 
   /** Write one instance. */
-  set(i: number, x: number, y: number, z: number, scale: number, qx: number, qy: number, qz: number, qw: number, rand: number, birth: number): void {
+  set(i: number, x: number, y: number, z: number, scale: number, qx: number, qy: number, qz: number, qw: number, rand: number, birth: number, far = 0): void {
     const p = this.pos.array as Float32Array, q = this.quat.array as Float32Array, m = this.misc.array as Float32Array;
     const o = i * 4;
     p[o] = x; p[o + 1] = y; p[o + 2] = z; p[o + 3] = scale;
     q[o] = qx; q[o + 1] = qy; q[o + 2] = qz; q[o + 3] = qw;
-    m[o] = rand; m[o + 1] = birth; m[o + 2] = 0; m[o + 3] = 0;
+    m[o] = rand; m[o + 1] = birth; m[o + 2] = far; m[o + 3] = 0;
     if (i < this.dirtyLo) this.dirtyLo = i;
     if (i + 1 > this.dirtyHi) this.dirtyHi = i + 1;
   }

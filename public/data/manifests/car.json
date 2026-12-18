@@ -1,0 +1,36 @@
+{
+ "models": {
+  "ravelle_gt": {
+   "file": "models/ravelle_gt.glb.png",
+   "category": "car",
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      1.95,
+      1.25,
+      4.55
+     ],
+     "offset": [
+      0,
+      0.625,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.975,
+     0.0,
+     -2.24
+    ],
+    "max": [
+     0.975,
+     1.25,
+     2.31
+    ]
+   },
+   "castShadow": true
+  }
+ }
+}

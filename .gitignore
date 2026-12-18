@@ -7,3 +7,4 @@ assets-src/cache/
 tools/**/__pycache__/
 tools/test/out/
 tools/publish/plan.json
+*.blend1

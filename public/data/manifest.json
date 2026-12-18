@@ -1,9 +1,3364 @@
 {
  "version": 1,
- "models": {},
- "terrainLayers": {},
- "roadSurfaces": {},
- "textures": {},
- "sky": {},
- "files": {}
+ "models": {
+  "house_alpine_a": {
+   "file": "models/architecture.glb.png",
+   "node": "house_alpine_a",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      10.92,
+      6.95,
+      9.12
+     ],
+     "offset": [
+      0,
+      3.475,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.652,
+     -0.35,
+     -6.22
+    ],
+    "max": [
+     6.652,
+     10.782,
+     6.22
+    ]
+   },
+   "castShadow": true
+  },
+  "ravelle_gt": {
+   "file": "models/ravelle_gt.glb.png",
+   "category": "car",
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      1.95,
+      1.25,
+      4.55
+     ],
+     "offset": [
+      0,
+      0.625,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.975,
+     0,
+     -2.24
+    ],
+    "max": [
+     0.975,
+     1.25,
+     2.31
+    ]
+   },
+   "castShadow": true
+  },
+  "guardrail_4m": {
+   "file": "models/roadkit.glb.png",
+   "node": "guardrail_4m",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.42,
+      0.8,
+      4
+     ],
+     "offset": [
+      0,
+      0.4,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.218,
+     -0.9,
+     -2.16
+    ],
+    "max": [
+     0.218,
+     0.756,
+     2.16
+    ]
+   },
+   "castShadow": true
+  },
+  "guardrail_end": {
+   "file": "models/roadkit.glb.png",
+   "node": "guardrail_end",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.42,
+      0.72,
+      1.36
+     ],
+     "offset": [
+      0,
+      0.36,
+      0.06
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.232,
+     -0.9,
+     -0.91
+    ],
+    "max": [
+     0.232,
+     0.756,
+     0.77
+    ]
+   },
+   "castShadow": true
+  },
+  "parapet_4m": {
+   "file": "models/roadkit.glb.png",
+   "node": "parapet_4m",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.5,
+      0.7,
+      4
+     ],
+     "offset": [
+      0,
+      0.35,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.25,
+     -0.8,
+     -2.25
+    ],
+    "max": [
+     0.25,
+     0.7,
+     2.25
+    ]
+   },
+   "castShadow": true
+  },
+  "delineator": {
+   "file": "models/roadkit.glb.png",
+   "node": "delineator",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 1,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.05,
+     -0.35,
+     -0.064
+    ],
+    "max": [
+     0.05,
+     1,
+     0.063
+    ]
+   },
+   "castShadow": false
+  },
+  "chevron_left": {
+   "file": "models/roadkit.glb.png",
+   "node": "chevron_left",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 1.6,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.4,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.4,
+     1.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "chevron_right": {
+   "file": "models/roadkit.glb.png",
+   "node": "chevron_right",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 1.6,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.4,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.4,
+     1.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_curve_left": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_curve_left",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_curve_right": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_curve_right",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_hairpins": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_hairpins",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_steep": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_steep",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_cattle": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_cattle",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.4,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.413,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.413,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_vellhaven": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_vellhaven",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_hofstetten": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_hofstetten",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_kaltenjoch": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_kaltenjoch",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_mirrenwald": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_mirrenwald",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_sonnhang": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_sonnhang",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_grauspitz": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_grauspitz",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_ilsbach": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_ilsbach",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_place_steinbogen": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_place_steinbogen",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      -0.5,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.3,
+     "offset": [
+      0.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.75,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.75,
+     2.35,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_a": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_a",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_b": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_b",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_c": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_c",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_d": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_d",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_e": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_e",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "sign_direction_f": {
+   "file": "models/roadkit.glb.png",
+   "node": "sign_direction_f",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      -0.55,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.6,
+     "offset": [
+      0.55,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.04,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     1.04,
+     2.6,
+     0.068
+    ]
+   },
+   "castShadow": true
+  },
+  "snow_pole": {
+   "file": "models/roadkit.glb.png",
+   "node": "snow_pole",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.06,
+     "height": 2.5,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.022,
+     -0.4,
+     -0.022
+    ],
+    "max": [
+     0.022,
+     2.5,
+     0.022
+    ]
+   },
+   "castShadow": false
+  },
+  "km_stone": {
+   "file": "models/roadkit.glb.png",
+   "node": "km_stone",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 250
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.35,
+      0.67,
+      0.25
+     ],
+     "offset": [
+      0,
+      0.335,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.185,
+     -0.3,
+     -0.13
+    ],
+    "max": [
+     0.185,
+     0.665,
+     0.13
+    ]
+   },
+   "castShadow": true
+  },
+  "boulder_a": {
+   "file": "models/boulder_a.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      1.878,
+      1.674,
+      2.662
+     ],
+     "offset": [
+      0,
+      0.837,
+      -0.011
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.145,
+     -0.131,
+     -1.682
+    ],
+    "max": [
+     1.145,
+     1.677,
+     1.613
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "branches_dry": {
+   "file": "models/branches_dry.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.837,
+     -0.011,
+     -0.905
+    ],
+    "max": [
+     0.84,
+     0.501,
+     0.908
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.3
+  },
+  "cliff_a": {
+   "file": "models/cliff_a.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 600
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      8.124,
+      7.059,
+      6.277
+     ],
+     "offset": [
+      0,
+      3.53,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -4.954,
+     -0.069,
+     -3.827
+    ],
+    "max": [
+     4.954,
+     7.059,
+     3.827
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "cliff_b": {
+   "file": "models/cliff_b.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 60
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 600
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      7.781,
+      8.163,
+      5.923
+     ],
+     "offset": [
+      0,
+      4.082,
+      0.078
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -4.743,
+     -0.489,
+     -3.534
+    ],
+    "max": [
+     4.744,
+     8.163,
+     3.91
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "deadwood_trunk": {
+   "file": "models/deadwood_trunk.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.455,
+      0.525,
+      5.004
+     ],
+     "offset": [
+      0,
+      0.263,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.277,
+     -0.055,
+     -3.05
+    ],
+    "max": [
+     0.277,
+     0.524,
+     3.05
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "rock_a": {
+   "file": "models/rock_a.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.831,
+      0.851,
+      1.576
+     ],
+     "offset": [
+      0,
+      0.425,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.507,
+     -0.011,
+     -0.961
+    ],
+    "max": [
+     0.507,
+     0.851,
+     0.961
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "rock_b": {
+   "file": "models/rock_b.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      0.609,
+      0.659,
+      1.528
+     ],
+     "offset": [
+      0.001,
+      0.329,
+      -0.009
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.373,
+     -0.12,
+     -0.94
+    ],
+    "max": [
+     0.373,
+     0.659,
+     0.94
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "rock_moss_a": {
+   "file": "models/rock_moss_a.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      1.722,
+      0.689,
+      1.446
+     ],
+     "offset": [
+      0.004,
+      0.344,
+      -0.028
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.054,
+     -0.411,
+     -1.04
+    ],
+    "max": [
+     1.054,
+     0.689,
+     1.04
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "rock_moss_b": {
+   "file": "models/rock_moss_b.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      1.681,
+      0.734,
+      2.172
+     ],
+     "offset": [
+      0.038,
+      0.367,
+      -0.034
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.063,
+     -0.528,
+     -1.379
+    ],
+    "max": [
+     1.063,
+     0.734,
+     1.379
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "rock_moss_c": {
+   "file": "models/rock_moss_c.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      1.842,
+      1.211,
+      1.442
+     ],
+     "offset": [
+      0,
+      0.606,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.123,
+     -0.296,
+     -0.879
+    ],
+    "max": [
+     1.123,
+     1.211,
+     0.879
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "stone_small": {
+   "file": "models/stone_small.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.183,
+     -0.036,
+     -0.112
+    ],
+    "max": [
+     0.183,
+     0.143,
+     0.11
+    ]
+   },
+   "castShadow": false,
+   "wind": 0
+  },
+  "stump_a": {
+   "file": "models/stump_a.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.39,
+     "height": 0.38,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.71,
+     -0.193,
+     -0.789
+    ],
+    "max": [
+     0.716,
+     0.38,
+     0.802
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "stump_b": {
+   "file": "models/stump_b.glb.png",
+   "category": "rock",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.356,
+     "height": 0.289,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.767,
+     -0.234,
+     -0.694
+    ],
+    "max": [
+     0.755,
+     0.289,
+     0.699
+    ]
+   },
+   "castShadow": true,
+   "wind": 0
+  },
+  "tree_fir": {
+   "file": "models/tree_fir.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.16,
+     "height": 8,
+     "offset": [
+      0.078,
+      0,
+      -0.081
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -3.209,
+     -0.08,
+     -3.595
+    ],
+    "max": [
+     3.29,
+     18.844,
+     2.805
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.8
+  },
+  "tree_fir_sapling": {
+   "file": "models/tree_fir_sapling.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.03,
+     "height": 1.29,
+     "offset": [
+      0.001,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.422,
+     -0.008,
+     -0.422
+    ],
+    "max": [
+     0.437,
+     1.287,
+     0.391
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
+  "tree_fir_young": {
+   "file": "models/tree_fir_young.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.038,
+     "height": 8,
+     "offset": [
+      0.035,
+      0,
+      0.007
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -2.048,
+     -0.152,
+     -1.925
+    ],
+    "max": [
+     2.243,
+     5.735,
+     2.076
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.8
+  },
+  "tree_pine": {
+   "file": "models/tree_pine.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.16,
+     "height": 8,
+     "offset": [
+      0.078,
+      0,
+      -0.081
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -3.477,
+     -0.08,
+     -4.529
+    ],
+    "max": [
+     4.089,
+     20.257,
+     3.763
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.8
+  },
+  "tree_pine_sapling": {
+   "file": "models/tree_pine_sapling.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.03,
+     "height": 1.28,
+     "offset": [
+      0.004,
+      0,
+      0.007
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.351,
+     -0.015,
+     -0.363
+    ],
+    "max": [
+     0.43,
+     1.267,
+     0.354
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
+  "tree_pine_young": {
+   "file": "models/tree_pine_young.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.078,
+     "height": 8,
+     "offset": [
+      -0.045,
+      0,
+      0.009
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.985,
+     -0.001,
+     -1.637
+    ],
+    "max": [
+     1.808,
+     6.793,
+     1.889
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.8
+  }
+ },
+ "terrainLayers": {
+  "grass": {
+   "albedo": "textures/terrain/grass_albedo.webp",
+   "normal": "textures/terrain/grass_normal.webp",
+   "arm": "textures/terrain/grass_arm.webp",
+   "tile": 2
+  },
+  "forest": {
+   "albedo": "textures/terrain/forest_albedo.webp",
+   "normal": "textures/terrain/forest_normal.webp",
+   "arm": "textures/terrain/forest_arm.webp",
+   "tile": 2
+  },
+  "rock": {
+   "albedo": "textures/terrain/rock_albedo.webp",
+   "normal": "textures/terrain/rock_normal.webp",
+   "arm": "textures/terrain/rock_arm.webp",
+   "tile": 1.8
+  },
+  "scree": {
+   "albedo": "textures/terrain/scree_albedo.webp",
+   "normal": "textures/terrain/scree_normal.webp",
+   "arm": "textures/terrain/scree_arm.webp",
+   "tile": 2
+  },
+  "snow": {
+   "albedo": "textures/terrain/snow_albedo.webp",
+   "normal": "textures/terrain/snow_normal.webp",
+   "arm": "textures/terrain/snow_arm.webp",
+   "tile": 2
+  },
+  "dirt": {
+   "albedo": "textures/terrain/dirt_albedo.webp",
+   "normal": "textures/terrain/dirt_normal.webp",
+   "arm": "textures/terrain/dirt_arm.webp",
+   "tile": 3
+  },
+  "beach": {
+   "albedo": "textures/terrain/beach_albedo.webp",
+   "normal": "textures/terrain/beach_normal.webp",
+   "arm": "textures/terrain/beach_arm.webp",
+   "tile": 2.16
+  },
+  "field": {
+   "albedo": "textures/terrain/field_albedo.webp",
+   "normal": "textures/terrain/field_normal.webp",
+   "arm": "textures/terrain/field_arm.webp",
+   "tile": 2.51
+  }
+ },
+ "roadSurfaces": {
+  "asphalt": {
+   "albedo": "textures/road/asphalt_albedo.webp",
+   "normal": "textures/road/asphalt_normal.webp",
+   "arm": "textures/road/asphalt_arm.webp",
+   "tile": 2
+  },
+  "asphalt_old": {
+   "albedo": "textures/road/asphalt_old_albedo.webp",
+   "normal": "textures/road/asphalt_old_normal.webp",
+   "arm": "textures/road/asphalt_old_arm.webp",
+   "tile": 2.2
+  },
+  "cobble": {
+   "albedo": "textures/road/cobble_albedo.webp",
+   "normal": "textures/road/cobble_normal.webp",
+   "arm": "textures/road/cobble_arm.webp",
+   "tile": 2
+  },
+  "gravel": {
+   "albedo": "textures/road/gravel_albedo.webp",
+   "normal": "textures/road/gravel_normal.webp",
+   "arm": "textures/road/gravel_arm.webp",
+   "tile": 2
+  },
+  "dirt": {
+   "albedo": "textures/road/dirt_albedo.webp",
+   "normal": "textures/road/dirt_normal.webp",
+   "arm": "textures/road/dirt_arm.webp",
+   "tile": 2
+  }
+ },
+ "textures": {
+  "water_normal_a": "textures/misc/water_normal_a.webp",
+  "water_normal_b": "textures/misc/water_normal_b.webp",
+  "noise": "textures/misc/noise.webp",
+  "cloud_shadow": "textures/misc/cloud_shadow.webp"
+ },
+ "sky": {
+  "golden": {
+   "background": "sky/golden/bg.jpg",
+   "radiance": "sky/golden/env.png",
+   "sun": {
+    "direction": [
+     -0.689674,
+     0.221955,
+     0.689265
+    ],
+    "color": [
+     1,
+     0.89431,
+     0.5799
+    ],
+    "illuminance": 3.75534,
+    "exposure": 0.88779
+   }
+  },
+  "midday": {
+   "background": "sky/midday/bg.jpg",
+   "radiance": "sky/midday/env.png",
+   "sun": {
+    "direction": [
+     -0.139554,
+     0.741715,
+     0.656037
+    ],
+    "color": [
+     0.99565,
+     1,
+     0.91135
+    ],
+    "illuminance": 4.58754,
+    "exposure": -0.93428
+   }
+  },
+  "overcast": {
+   "background": "sky/overcast/bg.jpg",
+   "radiance": "sky/overcast/env.png",
+   "sun": {
+    "direction": [
+     -0.463933,
+     0.372532,
+     0.803732
+    ],
+    "color": [
+     1,
+     0.83557,
+     0.63323
+    ],
+    "illuminance": 0.09201,
+    "exposure": -0.68777
+   }
+  }
+ },
+ "files": {
+  "models/architecture.glb.png": {
+   "bytes": 4475466
+  },
+  "models/boulder_a.glb.png": {
+   "bytes": 1073831
+  },
+  "models/branches_dry.glb.png": {
+   "bytes": 856470
+  },
+  "models/cliff_a.glb.png": {
+   "bytes": 2729813
+  },
+  "models/cliff_b.glb.png": {
+   "bytes": 3008119
+  },
+  "models/deadwood_trunk.glb.png": {
+   "bytes": 840651
+  },
+  "models/ravelle_gt.glb.png": {
+   "bytes": 394279
+  },
+  "models/roadkit.glb.png": {
+   "bytes": 2695153
+  },
+  "models/rock_a.glb.png": {
+   "bytes": 589582
+  },
+  "models/rock_b.glb.png": {
+   "bytes": 540551
+  },
+  "models/rock_moss_a.glb.png": {
+   "bytes": 501555
+  },
+  "models/rock_moss_b.glb.png": {
+   "bytes": 513611
+  },
+  "models/rock_moss_c.glb.png": {
+   "bytes": 605132
+  },
+  "models/stone_small.glb.png": {
+   "bytes": 734656
+  },
+  "models/stump_a.glb.png": {
+   "bytes": 1083740
+  },
+  "models/stump_b.glb.png": {
+   "bytes": 1097295
+  },
+  "models/tree_fir.glb.png": {
+   "bytes": 3917777
+  },
+  "models/tree_fir_sapling.glb.png": {
+   "bytes": 1062910
+  },
+  "models/tree_fir_young.glb.png": {
+   "bytes": 2157161
+  },
+  "models/tree_pine.glb.png": {
+   "bytes": 3797134
+  },
+  "models/tree_pine_sapling.glb.png": {
+   "bytes": 944600
+  },
+  "models/tree_pine_young.glb.png": {
+   "bytes": 2074136
+  },
+  "sky/golden/bg.jpg": {
+   "bytes": 598243
+  },
+  "sky/golden/env.png": {
+   "bytes": 1312304
+  },
+  "sky/midday/bg.jpg": {
+   "bytes": 864207
+  },
+  "sky/midday/env.png": {
+   "bytes": 1541691
+  },
+  "sky/overcast/bg.jpg": {
+   "bytes": 391621
+  },
+  "sky/overcast/env.png": {
+   "bytes": 1165562
+  },
+  "textures/misc/cloud_shadow.webp": {
+   "bytes": 155664
+  },
+  "textures/misc/noise.webp": {
+   "bytes": 119276
+  },
+  "textures/misc/water_normal_a.webp": {
+   "bytes": 574560
+  },
+  "textures/misc/water_normal_b.webp": {
+   "bytes": 455620
+  },
+  "textures/road/asphalt_albedo.webp": {
+   "bytes": 2751366
+  },
+  "textures/road/asphalt_arm.webp": {
+   "bytes": 360004
+  },
+  "textures/road/asphalt_normal.webp": {
+   "bytes": 1821714
+  },
+  "textures/road/asphalt_old_albedo.webp": {
+   "bytes": 1661274
+  },
+  "textures/road/asphalt_old_arm.webp": {
+   "bytes": 1430130
+  },
+  "textures/road/asphalt_old_normal.webp": {
+   "bytes": 1636260
+  },
+  "textures/road/cobble_albedo.webp": {
+   "bytes": 1190920
+  },
+  "textures/road/cobble_arm.webp": {
+   "bytes": 802456
+  },
+  "textures/road/cobble_normal.webp": {
+   "bytes": 1686114
+  },
+  "textures/road/dirt_albedo.webp": {
+   "bytes": 1624670
+  },
+  "textures/road/dirt_arm.webp": {
+   "bytes": 953004
+  },
+  "textures/road/dirt_normal.webp": {
+   "bytes": 2749176
+  },
+  "textures/road/gravel_albedo.webp": {
+   "bytes": 1756750
+  },
+  "textures/road/gravel_arm.webp": {
+   "bytes": 736086
+  },
+  "textures/road/gravel_normal.webp": {
+   "bytes": 2240030
+  },
+  "textures/terrain/beach_albedo.webp": {
+   "bytes": 1213398
+  },
+  "textures/terrain/beach_arm.webp": {
+   "bytes": 487780
+  },
+  "textures/terrain/beach_normal.webp": {
+   "bytes": 1977662
+  },
+  "textures/terrain/dirt_albedo.webp": {
+   "bytes": 2050620
+  },
+  "textures/terrain/dirt_arm.webp": {
+   "bytes": 780198
+  },
+  "textures/terrain/dirt_normal.webp": {
+   "bytes": 2914384
+  },
+  "textures/terrain/field_albedo.webp": {
+   "bytes": 2342366
+  },
+  "textures/terrain/field_arm.webp": {
+   "bytes": 991016
+  },
+  "textures/terrain/field_normal.webp": {
+   "bytes": 2968164
+  },
+  "textures/terrain/forest_albedo.webp": {
+   "bytes": 2561428
+  },
+  "textures/terrain/forest_arm.webp": {
+   "bytes": 1239828
+  },
+  "textures/terrain/forest_normal.webp": {
+   "bytes": 2966994
+  },
+  "textures/terrain/grass_albedo.webp": {
+   "bytes": 2064224
+  },
+  "textures/terrain/grass_arm.webp": {
+   "bytes": 991878
+  },
+  "textures/terrain/grass_normal.webp": {
+   "bytes": 2630200
+  },
+  "textures/terrain/rock_albedo.webp": {
+   "bytes": 1093344
+  },
+  "textures/terrain/rock_arm.webp": {
+   "bytes": 723824
+  },
+  "textures/terrain/rock_normal.webp": {
+   "bytes": 1172600
+  },
+  "textures/terrain/scree_albedo.webp": {
+   "bytes": 1562530
+  },
+  "textures/terrain/scree_arm.webp": {
+   "bytes": 848102
+  },
+  "textures/terrain/scree_normal.webp": {
+   "bytes": 2210498
+  },
+  "textures/terrain/snow_albedo.webp": {
+   "bytes": 658120
+  },
+  "textures/terrain/snow_arm.webp": {
+   "bytes": 126244
+  },
+  "textures/terrain/snow_normal.webp": {
+   "bytes": 1787128
+  },
+  "world/challenges.json": {
+   "bytes": 284233
+  },
+  "world/height.png": {
+   "bytes": 13631010
+  },
+  "world/height_far.png": {
+   "bytes": 1651011
+  },
+  "world/map.webp": {
+   "bytes": 369392
+  },
+  "world/masks.png": {
+   "bytes": 6091849
+  },
+  "world/placements.json": {
+   "bytes": 293371
+  },
+  "world/roads.json": {
+   "bytes": 737800
+  },
+  "world/splat0.png": {
+   "bytes": 3927532
+  },
+  "world/splat1.png": {
+   "bytes": 1374052
+  },
+  "world/world.json": {
+   "bytes": 16513
+  }
+ },
+ "catalog": {
+  "tree_fir": {
+   "size": [
+    7,
+    26,
+    7
+   ],
+   "category": "tree"
+  },
+  "tree_pine": {
+   "size": [
+    8,
+    22,
+    8
+   ],
+   "category": "tree"
+  },
+  "tree_fir_young": {
+   "size": [
+    3,
+    6,
+    3
+   ],
+   "category": "tree"
+  },
+  "tree_fir_sapling": {
+   "size": [
+    1.2,
+    1.8,
+    1.2
+   ],
+   "category": "shrub"
+  },
+  "tree_pine_young": {
+   "size": [
+    3,
+    5,
+    3
+   ],
+   "category": "tree"
+  },
+  "tree_pine_sapling": {
+   "size": [
+    1,
+    1.2,
+    1
+   ],
+   "category": "shrub"
+  },
+  "tree_broadleaf_small": {
+   "size": [
+    5,
+    7,
+    5
+   ],
+   "category": "tree"
+  },
+  "tree_birch": {
+   "size": [
+    6,
+    17,
+    6
+   ],
+   "category": "tree"
+  },
+  "tree_larch": {
+   "size": [
+    7,
+    22,
+    7
+   ],
+   "category": "tree"
+  },
+  "tree_beech": {
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "category": "tree"
+  },
+  "shrub_a": {
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "category": "shrub"
+  },
+  "shrub_b": {
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "category": "shrub"
+  },
+  "shrub_c": {
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "category": "shrub"
+  },
+  "shrub_d": {
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "category": "shrub"
+  },
+  "fern": {
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "category": "groundcover"
+  },
+  "grass_tuft_a": {
+   "size": [
+    0.6,
+    0.5,
+    0.6
+   ],
+   "category": "groundcover"
+  },
+  "grass_tuft_b": {
+   "size": [
+    0.6,
+    0.5,
+    0.6
+   ],
+   "category": "groundcover"
+  },
+  "flower_dandelion": {
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "category": "groundcover"
+  },
+  "flower_celandine": {
+   "size": [
+    0.3,
+    0.2,
+    0.3
+   ],
+   "category": "groundcover"
+  },
+  "moss_patch": {
+   "size": [
+    1,
+    0.1,
+    1
+   ],
+   "category": "groundcover"
+  },
+  "deadwood_trunk": {
+   "size": [
+    1,
+    0.8,
+    6
+   ],
+   "category": "rock"
+  },
+  "stump_a": {
+   "size": [
+    0.8,
+    0.6,
+    0.8
+   ],
+   "category": "rock"
+  },
+  "stump_b": {
+   "size": [
+    0.8,
+    0.6,
+    0.8
+   ],
+   "category": "rock"
+  },
+  "branches_dry": {
+   "size": [
+    2,
+    0.4,
+    2
+   ],
+   "category": "groundcover"
+  },
+  "rock_moss_a": {
+   "size": [
+    1.5,
+    1,
+    1.5
+   ],
+   "category": "rock"
+  },
+  "rock_moss_b": {
+   "size": [
+    1.5,
+    1,
+    1.5
+   ],
+   "category": "rock"
+  },
+  "rock_moss_c": {
+   "size": [
+    2,
+    1.2,
+    2
+   ],
+   "category": "rock"
+  },
+  "boulder_a": {
+   "size": [
+    3,
+    2,
+    3
+   ],
+   "category": "rock"
+  },
+  "rock_a": {
+   "size": [
+    2,
+    1.5,
+    2
+   ],
+   "category": "rock"
+  },
+  "rock_b": {
+   "size": [
+    2,
+    1.5,
+    2
+   ],
+   "category": "rock"
+  },
+  "cliff_a": {
+   "size": [
+    10,
+    8,
+    6
+   ],
+   "category": "rock"
+  },
+  "cliff_b": {
+   "size": [
+    10,
+    8,
+    6
+   ],
+   "category": "rock"
+  },
+  "stone_small": {
+   "size": [
+    0.4,
+    0.2,
+    0.4
+   ],
+   "category": "groundcover"
+  },
+  "ravelle_gt": {
+   "size": [
+    1.95,
+    1.25,
+    4.55
+   ],
+   "category": "car"
+  },
+  "house_alpine_a": {
+   "size": [
+    12,
+    10,
+    10
+   ],
+   "category": "building"
+  },
+  "house_alpine_b": {
+   "size": [
+    10,
+    9,
+    12
+   ],
+   "category": "building"
+  },
+  "house_alpine_c": {
+   "size": [
+    14,
+    11,
+    11
+   ],
+   "category": "building"
+  },
+  "house_alpine_d": {
+   "size": [
+    9,
+    8,
+    9
+   ],
+   "category": "building"
+  },
+  "house_town_a": {
+   "size": [
+    11,
+    13,
+    10
+   ],
+   "category": "building"
+  },
+  "house_town_b": {
+   "size": [
+    9,
+    12,
+    12
+   ],
+   "category": "building"
+  },
+  "church": {
+   "size": [
+    14,
+    38,
+    28
+   ],
+   "category": "building"
+  },
+  "hotel_lake": {
+   "size": [
+    26,
+    16,
+    14
+   ],
+   "category": "building"
+  },
+  "cafe_lake": {
+   "size": [
+    12,
+    7,
+    9
+   ],
+   "category": "building"
+  },
+  "boathouse_a": {
+   "size": [
+    7,
+    6,
+    12
+   ],
+   "category": "building"
+  },
+  "boathouse_b": {
+   "size": [
+    9,
+    7,
+    14
+   ],
+   "category": "building"
+  },
+  "farmhouse_a": {
+   "size": [
+    16,
+    11,
+    13
+   ],
+   "category": "building"
+  },
+  "farmhouse_b": {
+   "size": [
+    14,
+    10,
+    12
+   ],
+   "category": "building"
+  },
+  "barn_a": {
+   "size": [
+    18,
+    12,
+    24
+   ],
+   "category": "building"
+  },
+  "barn_b": {
+   "size": [
+    14,
+    10,
+    18
+   ],
+   "category": "building"
+  },
+  "hay_barn": {
+   "size": [
+    6,
+    5,
+    8
+   ],
+   "category": "building"
+  },
+  "garage_shed": {
+   "size": [
+    6,
+    4,
+    7
+   ],
+   "category": "building"
+  },
+  "chapel_wayside": {
+   "size": [
+    4,
+    6,
+    5
+   ],
+   "category": "building"
+  },
+  "mountain_hut": {
+   "size": [
+    14,
+    10,
+    12
+   ],
+   "category": "building"
+  },
+  "fountain_village": {
+   "size": [
+    4,
+    3,
+    4
+   ],
+   "category": "prop"
+  },
+  "stone_wall_4m": {
+   "size": [
+    4,
+    1.2,
+    0.6
+   ],
+   "category": "prop"
+  },
+  "pier_straight_8m": {
+   "size": [
+    2.5,
+    1.2,
+    8
+   ],
+   "category": "prop"
+  },
+  "pier_end": {
+   "size": [
+    4,
+    1.2,
+    4
+   ],
+   "category": "prop"
+  },
+  "boat_rowboat": {
+   "size": [
+    1.4,
+    0.7,
+    4.2
+   ],
+   "category": "boat"
+  },
+  "boat_sail_small": {
+   "size": [
+    2.2,
+    9,
+    6.5
+   ],
+   "category": "boat"
+  },
+  "viaduct_arch_20m": {
+   "size": [
+    9,
+    12,
+    20
+   ],
+   "category": "bridge"
+  },
+  "viaduct_pier_10m": {
+   "size": [
+    8,
+    10,
+    5
+   ],
+   "category": "bridge"
+  },
+  "bridge_concrete_20m": {
+   "size": [
+    9.5,
+    1.6,
+    20
+   ],
+   "category": "bridge"
+  },
+  "bridge_pier_10m": {
+   "size": [
+    2,
+    10,
+    4
+   ],
+   "category": "bridge"
+  },
+  "guardrail_4m": {
+   "size": [
+    0.4,
+    0.8,
+    4
+   ],
+   "category": "prop"
+  },
+  "guardrail_end": {
+   "size": [
+    0.5,
+    0.8,
+    1.5
+   ],
+   "category": "prop"
+  },
+  "parapet_4m": {
+   "size": [
+    0.5,
+    0.7,
+    4
+   ],
+   "category": "prop"
+  },
+  "delineator": {
+   "size": [
+    0.12,
+    1,
+    0.12
+   ],
+   "category": "prop"
+  },
+  "chevron_left": {
+   "size": [
+    0.8,
+    1.6,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "chevron_right": {
+   "size": [
+    0.8,
+    1.6,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_curve_left": {
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_curve_right": {
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_hairpins": {
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_steep": {
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_cattle": {
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_place_vellhaven": {
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_place_hofstetten": {
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_place_kaltenjoch": {
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_place_mirrenwald": {
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_place_sonnhang": {
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_place_grauspitz": {
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_place_ilsbach": {
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_place_steinbogen": {
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_direction_a": {
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_direction_b": {
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_direction_c": {
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_direction_d": {
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_direction_e": {
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "sign_direction_f": {
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "category": "prop"
+  },
+  "snow_pole": {
+   "size": [
+    0.05,
+    2.5,
+    0.05
+   ],
+   "category": "prop"
+  },
+  "km_stone": {
+   "size": [
+    0.35,
+    0.7,
+    0.25
+   ],
+   "category": "prop"
+  },
+  "street_lamp": {
+   "size": [
+    0.4,
+    5.5,
+    1.2
+   ],
+   "category": "prop"
+  },
+  "bench": {
+   "size": [
+    1.8,
+    0.9,
+    0.7
+   ],
+   "category": "prop"
+  },
+  "picnic_table": {
+   "size": [
+    1.8,
+    0.8,
+    1.8
+   ],
+   "category": "prop"
+  },
+  "viewpoint_binoculars": {
+   "size": [
+    0.5,
+    1.4,
+    0.6
+   ],
+   "category": "prop"
+  },
+  "fence_wood_4m": {
+   "size": [
+    0.15,
+    1.2,
+    4
+   ],
+   "category": "prop"
+  },
+  "hay_bale_round": {
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "category": "prop"
+  },
+  "wood_pile": {
+   "size": [
+    4,
+    1.5,
+    1.5
+   ],
+   "category": "prop"
+  },
+  "bus_stop": {
+   "size": [
+    3,
+    2.6,
+    1.5
+   ],
+   "category": "prop"
+  },
+  "trash_bin": {
+   "size": [
+    0.5,
+    1,
+    0.5
+   ],
+   "category": "prop"
+  },
+  "mailbox": {
+   "size": [
+    0.4,
+    1.3,
+    0.3
+   ],
+   "category": "prop"
+  },
+  "utility_pole": {
+   "size": [
+    1.6,
+    9,
+    0.3
+   ],
+   "category": "prop"
+  },
+  "road_barrier_concrete": {
+   "size": [
+    0.6,
+    0.8,
+    3
+   ],
+   "category": "prop"
+  },
+  "pica_sprint": {
+   "size": [
+    1.8,
+    1.43,
+    4.1
+   ],
+   "category": "car"
+  },
+  "pica_sprint_traffic": {
+   "size": [
+    1.8,
+    1.43,
+    4.1
+   ],
+   "category": "car"
+  },
+  "varne_touring": {
+   "size": [
+    1.87,
+    1.47,
+    4.85
+   ],
+   "category": "car"
+  },
+  "varne_touring_traffic": {
+   "size": [
+    1.87,
+    1.47,
+    4.85
+   ],
+   "category": "car"
+  },
+  "gams_4x4": {
+   "size": [
+    1.92,
+    1.9,
+    4.45
+   ],
+   "category": "car"
+  },
+  "gams_4x4_traffic": {
+   "size": [
+    1.92,
+    1.9,
+    4.45
+   ],
+   "category": "car"
+  },
+  "alcina_1600": {
+   "size": [
+    1.58,
+    1.31,
+    4.08
+   ],
+   "category": "car"
+  },
+  "alcina_1600_traffic": {
+   "size": [
+    1.58,
+    1.31,
+    4.08
+   ],
+   "category": "car"
+  }
+ }
 }
