@@ -25,7 +25,7 @@ export const BRIDGE_HALF_WIDTH = 4.25;
 /** Points further than this (m) past a road's first or last sample are beyond its end. */
 const END_EPS = 0.01;
 /** Overlapping road surfaces within this height (m) are a junction (prefer the road the point is well inside). */
-const JUNCTION_TIE = 1.5;
+const JUNCTION_TIE = 0.75;
 /** A car up to this far (m) below a non-bridge road surface (beyond the usual 0.5 m reach) is lifted back onto it. */
 const LIFT = 1.5;
 /** Most roads considered under one point (per-query scratch capacity). */

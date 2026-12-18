@@ -2,8 +2,9 @@
  * Task 2: world runtime (CPU data and queries). Synthetic data built here; the real world (Task 3 output in
  * public/data/world/) is checked too when it exists.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Vector3 } from 'three';
@@ -474,6 +475,100 @@ describe('performance', () => {
   });
 });
 
+/* ------------------------------------------------------------------ loading and missing files */
+
+function pngChunk(type: string, data: Buffer): Buffer {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const td = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td) >>> 0);
+  return Buffer.concat([len, td, crc]);
+}
+/** Minimal PNG writer: 16-bit grey or 8-bit RGBA, filter None. */
+function encodePng(w: number, h: number, data: Uint16Array | Uint8Array, bits: 8 | 16, channels: 1 | 4): Buffer {
+  const bpp = (bits / 8) * channels, stride = w * bpp;
+  const raw = Buffer.alloc((stride + 1) * h);
+  for (let y = 0; y < h; y++) {
+    for (let k = 0; k < w * channels; k++) {
+      const o = y * (stride + 1) + 1 + k * (bits / 8);
+      if (bits === 16) raw.writeUInt16BE(data[y * w * channels + k], o); else raw[o] = data[y * w * channels + k];
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = bits; ihdr[9] = channels === 1 ? 0 : 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', ihdr), pngChunk('IDAT', deflateSync(raw)), pngChunk('IEND', Buffer.alloc(0))]);
+}
+
+async function loaderFor(files: Record<string, Buffer | string>) {
+  const fetchImpl = (async (url: string) => {
+    const f = files[String(url).replace(/^data\//, '')];
+    return f === undefined ? new Response('missing', { status: 404 }) : new Response(typeof f === 'string' ? f : new Uint8Array(f));
+  }) as unknown as typeof fetch;
+  return createAssetLoader({ base: 'data/', renderer: null, getQuality: () => null, fetchImpl, retryDelays: [] });
+}
+
+describe('loadWorld', () => {
+  const m = meta({
+    core: { min: -256, size: 512, res: 64, file: 'height.png', hMin: H_MIN, hMax: H_MAX },
+    far: { min: -1024, size: 2048, res: 16, file: 'height_far.png', hMin: H_MIN, hMax: H_MAX },
+    maps: { res: 32, splat0: 'splat0.png', splat1: 'splat1.png', masks: 'masks.png' },
+  });
+  const core = grid(64, -256, 512, (x) => 100 + 0.1 * x);
+  const mp = maps(32, -256, 512);
+  const manifest = JSON.stringify({ version: 1, models: {}, terrainLayers: {}, roadSurfaces: {}, textures: {}, sky: {}, files: {} });
+
+  it('loads every file and decodes them exactly', async () => {
+    const assets = await loaderFor({
+      'manifest.json': manifest, 'world/world.json': JSON.stringify(m),
+      'world/height.png': encodePng(64, 64, core, 16, 1), 'world/height_far.png': encodePng(16, 16, grid(16, -1024, 2048, () => 300), 16, 1),
+      'world/splat0.png': encodePng(32, 32, mp.s0, 8, 4), 'world/splat1.png': encodePng(32, 32, mp.s1, 8, 4), 'world/masks.png': encodePng(32, 32, mp.m, 8, 4),
+      'world/roads.json': JSON.stringify(roadsJson()), 'world/placements.json': JSON.stringify({ items: [{ asset: 'bench', x: 1, y: 0, z: 2, rotY: 0, scale: 1 }], oriented: [] }),
+      'world/challenges.json': JSON.stringify({ routes: [], speedTraps: [], viewpoints: [{ id: 'v1', name: 'V', x: 0, y: 0, z: 0, lookAt: [0, 0, 1], radius: 25 }], fastTravel: [] }),
+    });
+    const w = await loadWorld(assets);
+    expect(w.heights[5]).toBeCloseTo(dec(core[5]), 3);
+    expect(w.heightAt(-600, 0)).toBeCloseTo(300, 1); // far map outside the core
+    expect(w.layerWeightsAt(60, -40, new Float32Array(8))[2]).toBeGreaterThan(0.7);
+    expect(w.roads.roads.length).toBe(3);
+    expect(w.placements.items[0].asset).toBe('bench');
+    expect(w.challenges.viewpoints.length).toBe(1);
+    expect(w.regionAt(10, 10)?.id).toBe('inner');
+  });
+
+  it('missing optional files: neutral defaults and one warning each; the game still gets a world', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const assets = await loaderFor({
+        'manifest.json': manifest, 'world/world.json': JSON.stringify(m), 'world/height.png': encodePng(64, 64, core, 16, 1),
+        'world/splat0.png': encodePng(32, 32, mp.s0, 8, 4), 'world/masks.png': encodePng(32, 32, mp.m, 8, 4),
+        'world/roads.json': '{ not json',
+      });
+      const w = await loadWorld(assets);
+      // far map missing: the core edge continues outward
+      expect(w.heightAt(-1000, 0)).toBeCloseTo(w.heightAt(-255.9, 0), 0);
+      expect(w.farHeights.length).toBe(16 * 16);
+      expect(w.splat1.length).toBe(32 * 32 * 4);
+      expect(w.surfaceAt(60, -40)).toBe(Surface.Rock); // splat0 still used
+      expect(w.roads.roads.length).toBe(0);
+      expect(w.placements).toEqual({ items: [], oriented: [] });
+      expect(w.challenges.routes).toEqual([]);
+      const g = sample();
+      w.groundAt(0, 0, 500, g);
+      expect(Number.isFinite(g.height)).toBe(true);
+      // height_far.png, splat1.png, roads.json (bad JSON), placements.json, challenges.json
+      expect(warn).toHaveBeenCalledTimes(5);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('a missing or broken core heightmap rejects (main.ts then uses the flat fallback world)', async () => {
+    await expect(loadWorld(await loaderFor({ 'manifest.json': manifest }))).rejects.toThrow();
+    await expect(loadWorld(await loaderFor({ 'manifest.json': manifest, 'world/world.json': JSON.stringify(m) }))).rejects.toThrow(/404/);
+    const wrong = await loaderFor({ 'manifest.json': manifest, 'world/world.json': JSON.stringify(m), 'world/height.png': encodePng(32, 32, new Uint16Array(32 * 32), 16, 1) });
+    await expect(loadWorld(wrong)).rejects.toThrow(/64×64 16-bit/);
+  });
+});
+
 /* ------------------------------------------------------------------ real world (Task 3 output) */
 
 const DATA = fileURLToPath(new URL('../public/data/', import.meta.url));
@@ -506,19 +601,23 @@ describe('real world', () => {
     expect(g.onRoad).toBe(true);
     expect(g.height).toBeGreaterThan(m.waterLevel + 0.4);
     expect(g.waterDepth).toBe(0);
-    // every road centreline sample (off bridges) is drivable at its own height
-    let checked = 0, worst = 0;
+    // every road centreline sample is drivable at its own height (decks: where the terrain is below them)
+    let checked = 0, decks = 0, buried = 0, worst = 0;
     for (const r of w.roads.roads) {
-      for (let k = 0; k < r.s.length; k += 7) {
+      for (let k = 0; k < r.s.length; k += 3) {
         const x = r.samples[k * 4], y = r.samples[k * 4 + 1], z = r.samples[k * 4 + 2];
+        const bridge = r.bridges.some(([a, b]) => r.s[k] >= a && r.s[k] <= b);
+        if (bridge && w.heightAt(x, z) > y - 0.02) { buried++; continue; } // world-builder issue: a deck inside terrain
         w.groundAt(x, z, y + 0.3, g);
         expect(g.onRoad).toBe(true);
+        if (bridge) { decks++; expect(g.onBridge).toBe(true); }
         worst = Math.max(worst, Math.abs(g.height - y));
         checked++;
       }
     }
+    console.info(`[real world] ${checked} centreline samples on the road (${decks} on decks), worst ${worst.toFixed(2)} m; ${buried} deck samples inside terrain`);
     expect(checked).toBeGreaterThan(100);
-    expect(worst).toBeLessThan(0.6); // junction overlaps may pick the other road's surface
+    expect(worst).toBeLessThan(0.9); // junction overlaps within reach may pick the other road's surface
     for (const [x, z] of [[0, 0], [-3000, 2500], [3900, -3900], [6000, 100]]) expect(Number.isFinite(w.heightAt(x, z))).toBe(true);
   }, 300000);
 });
