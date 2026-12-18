@@ -250,7 +250,7 @@ export function processJunctions(roads: RoadData[], nodes: RoadNode[], skirtWidt
             const i0 = nearStart ? 0 : mn - 1 - span, i1 = nearStart ? span : mn - 1;
             projectOnRoad(major, px, pz, i0, i1, hit);
             const half = major.width / 2 + major.shoulder;
-            if (Math.abs(hit.u) <= half && hit.d < best) { best = hit.d; bestY = hit.y - 0.04; }
+            if (hit.d <= half && hit.d < best) { best = hit.d; bestY = hit.y - 0.04; }
           }
           if (!Number.isNaN(bestY)) {
             anyInside = true;
