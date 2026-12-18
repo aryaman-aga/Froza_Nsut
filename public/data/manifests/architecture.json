@@ -1,0 +1,47 @@
+{
+ "models": {
+  "house_alpine_a": {
+   "file": "models/architecture.glb.png",
+   "node": "house_alpine_a",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      10.92,
+      6.95,
+      9.12
+     ],
+     "offset": [
+      0.0,
+      3.475,
+      0.0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.652,
+     -0.35,
+     -6.22
+    ],
+    "max": [
+     6.652,
+     10.782,
+     6.22
+    ]
+   },
+   "castShadow": true
+  }
+ }
+}
