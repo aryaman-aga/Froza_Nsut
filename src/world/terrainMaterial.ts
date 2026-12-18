@@ -167,6 +167,25 @@ vec3 topDetailNormal(vec3 N, vec3 tn) {
 #ifdef TERRAIN_ANTITILE
 // Hash-offset tiling (two offset copies blended by a low-frequency noise index).
 vec2 atOffA; vec2 atOffB; float atMix;
+// Hash-offset anti-tiling for the triplanar side projections, indexed per tile-sized feature in the projection
+// plane, so cliff faces don't show the rock tile's repeat in either direction.
+vec4 atSide; // xy: offset A, zw: offset B (set per projection)
+float atSideMix;
+void sideIndex(vec2 tuv) { // tuv: projection coordinates in tile units; about one index feature per tile
+  float l = textureLod(tTerrainNoise, tuv * (1.0 / 8.5) + 0.41, 0.0).r * 8.0;
+  float ia = floor(l);
+  float f = l - ia;
+  atSide = vec4(sin(vec2(3.0, 7.0) * ia), sin(vec2(3.0, 7.0) * (ia + 1.0)));
+  atSideMix = smoothstep(0.25, 0.75, f);
+}
+vec4 sampleSide(highp sampler2DArray s, vec2 uv, float layer, vec2 gx, vec2 gy) {
+  vec4 a = textureGrad(s, vec3(uv + atSide.xy, layer), gx, gy);
+  vec4 b = textureGrad(s, vec3(uv + atSide.zw, layer), gx, gy);
+  return mix(a, b, atSideMix);
+}
+#else
+vec4 sampleSide(highp sampler2DArray s, vec2 uv, float layer, vec2 gx, vec2 gy) { return textureGrad(s, vec3(uv, layer), gx, gy); }
+void sideIndex(vec2 pw) {}
 #endif
 
 vec4 sampleTop(highp sampler2DArray s, vec2 uv, float layer, vec2 gx, vec2 gy) {
@@ -334,31 +353,33 @@ TerrainSurface terrainSurface(vec3 wp) {
       vec4 aT = vec4(0.0); vec3 nT = vec3(0.0); vec3 rT = vec3(0.0);
       if (triW.y > 0.02) {
         vec2 u = uv;
-        aT += textureGrad(tLayerAlbedo, vec3(u, layer), gx, gy) * triW.y;
-        vec3 t = textureGrad(tLayerNormal, vec3(u, layer), gx, gy).xyz * 2.0 - 1.0;
+        aT += sampleTop(tLayerAlbedo, u, layer, gx, gy) * triW.y;
+        vec3 t = sampleTop(tLayerNormal, u, layer, gx, gy).xyz * 2.0 - 1.0;
         t.xy *= P.x;
         nT += topDetailNormal(N, t) * triW.y;
-        rT += textureGrad(tLayerArm, vec3(u, layer), gx, gy).xyz * triW.y;
+        rT += sampleTop(tLayerArm, u, layer, gx, gy).xyz * triW.y;
       }
       if (triW.x > 0.02) {
         float sx = N.x < 0.0 ? -1.0 : 1.0;
         vec2 u = vec2(-sx * wp.z, -wp.y) * tile;
         vec2 ugx = vec2(-sx * dPx.z, -dPx.y) * tile, ugy = vec2(-sx * dPy.z, -dPy.y) * tile;
-        aT += textureGrad(tLayerAlbedo, vec3(u, layer), ugx, ugy) * triW.x;
-        vec3 t = textureGrad(tLayerNormal, vec3(u, layer), ugx, ugy).xyz * 2.0 - 1.0;
+        sideIndex(u);
+        aT += sampleSide(tLayerAlbedo, u, layer, ugx, ugy) * triW.x;
+        vec3 t = sampleSide(tLayerNormal, u, layer, ugx, ugy).xyz * 2.0 - 1.0;
         t.xy *= P.x;
         nT += vec3(abs(t.z) * N.x, N.y + t.y, N.z - sx * t.x) * triW.x;
-        rT += textureGrad(tLayerArm, vec3(u, layer), ugx, ugy).xyz * triW.x;
+        rT += sampleSide(tLayerArm, u, layer, ugx, ugy).xyz * triW.x;
       }
       if (triW.z > 0.02) {
         float sz = N.z < 0.0 ? -1.0 : 1.0;
         vec2 u = vec2(sz * wp.x, -wp.y) * tile;
         vec2 ugx = vec2(sz * dPx.x, -dPx.y) * tile, ugy = vec2(sz * dPy.x, -dPy.y) * tile;
-        aT += textureGrad(tLayerAlbedo, vec3(u, layer), ugx, ugy) * triW.z;
-        vec3 t = textureGrad(tLayerNormal, vec3(u, layer), ugx, ugy).xyz * 2.0 - 1.0;
+        sideIndex(u);
+        aT += sampleSide(tLayerAlbedo, u, layer, ugx, ugy) * triW.z;
+        vec3 t = sampleSide(tLayerNormal, u, layer, ugx, ugy).xyz * 2.0 - 1.0;
         t.xy *= P.x;
         nT += vec3(N.x + sz * t.x, N.y + t.y, abs(t.z) * N.z) * triW.z;
-        rT += textureGrad(tLayerArm, vec3(u, layer), ugx, ugy).xyz * triW.z;
+        rT += sampleSide(tLayerArm, u, layer, ugx, ugy).xyz * triW.z;
       }
       float wsum = (triW.y > 0.02 ? triW.y : 0.0) + (triW.x > 0.02 ? triW.x : 0.0) + (triW.z > 0.02 ? triW.z : 0.0);
       alb = aT / wsum; tn = nT; arm = rT / wsum;
@@ -391,16 +412,51 @@ TerrainSurface terrainSurface(vec3 wp) {
     // (cliff faces, scree fields) get large-scale light and dark patches like real ground.
     {
       const float MS = 0.137;
-      vec3 macroA = textureGrad(tLayerAlbedo, vec3(muv * MS + 0.29, layer), mgx2 * MS, mgy2 * MS).rgb;
+      // Stochastic (per-feature) offsets for the large sample: on big uniform faces even its ~13 m repeat reads as
+      // a lattice. Index from smooth noise at about one feature per tile (Quilez, "texture repetition" #3).
+      vec2 mUv = muv * MS + 0.29;
+      float mk = textureLod(tTerrainNoise, mUv * (1.0 / 8.5) + vec2(0.07, 0.61), 0.0).r * 8.0;
+      float mia = floor(mk);
+      vec2 mOffA = sin(vec2(3.0, 7.0) * mia), mOffB = sin(vec2(3.0, 7.0) * (mia + 1.0));
+      vec3 macroAa = textureGrad(tLayerAlbedo, vec3(mUv + mOffA, layer), mgx2 * MS, mgy2 * MS).rgb;
+      vec3 macroAb = textureGrad(tLayerAlbedo, vec3(mUv + mOffB, layer), mgx2 * MS, mgy2 * MS).rgb;
+      float mMix = smoothstep(0.2, 0.8, fract(mk) - 0.1 * dot(macroAa - macroAb, vec3(1.0)));
+      vec3 macroA = mix(macroAa, macroAb, mMix);
       vec3 avgA = textureLod(tLayerAlbedo, vec3(0.5, 0.5, layer), 20.0).rgb;
       float r = dot(macroA, vec3(0.3, 0.5, 0.2)) / max(dot(avgA, vec3(0.3, 0.5, 0.2)), 1e-3);
       r = pow(r, li == 2 || li == 3 ? 1.7 : 1.3); // photo textures are flat at 40 m; rock and scree get a bit more
       alb.rgb *= clamp(mix(1.0, r, 0.7), 0.5, 1.5);
+      // Beyond ~60 m the ~2 m tile repeats as a visible grid (cliff faces, scree fields): hand the albedo over to
+      // the 7x sample, whose repeat (~15 m) is a few hundred pixels across at that range.
+      float farTile = smoothstep(50.0, 170.0, dist);
+      alb.rgb = mix(alb.rgb, macroA, farTile);
 #ifndef TERRAIN_FAR
+      if (li == 2 && steep > 0.0) {
+        // Cliff faces: tens-of-metres light/dark patches plus vertical water-stain streaks (long dark bands down
+        // the face), measured in the face's own plane so they don't smear like the xz-based macro noise.
+        vec2 pm = muv / tile;
+        vec4 nb = textureLod(tTerrainNoise, pm * (1.0 / 330.0) + 0.23, 0.0);
+        float sx = pm.x + (nb.r - 0.5) * 40.0; // wander sideways down the face
+        float s1 = textureLod(tTerrainNoise, vec2(sx * (1.0 / 70.0), pm.y * (1.0 / 500.0)) + 0.51, 0.0).r;
+        float s2 = textureLod(tTerrainNoise, vec2(sx * (1.0 / 23.0), pm.y * (1.0 / 160.0)) + 0.17, 0.0).g;
+        float patchV = 0.74 + 0.52 * nb.r;
+        // Sparse, uneven stains: only where both scales agree, and only in some stretches of the face.
+        float stain = smoothstep(0.55, 0.85, s1 * 0.6 + s2 * 0.5) * smoothstep(0.35, 0.65, nb.g);
+        vec3 cliff = alb.rgb * patchV * mix(vec3(1.0), vec3(0.66, 0.64, 0.63), stain);
+        cliff = mix(cliff, cliff * vec3(1.08, 1.0, 0.88), smoothstep(0.55, 0.8, nb.g) * (1.0 - stain)); // warm iron tint
+        alb.rgb = mix(alb.rgb, cliff, steep);
+      }
+#endif
+#ifndef TERRAIN_FAR
+      // The AO/roughness and detail normal repeat at the same 2 m: fade them to the layer's mean and the base normal.
+      arm = mix(arm, textureLod(tLayerArm, vec3(0.5, 0.5, layer), 20.0).xyz, farTile);
+      if (li != 2 && li != 3) normalK[k] = normalize(mix(normalK[k], N, farTile * 0.8));
       if (li == 2 || li == 3) {
         // Rock and scree also get the large-scale normal: ledges and bulges at ~40 m on faces and slopes.
-        vec3 mt = textureGrad(tLayerNormal, vec3(muv * MS + 0.29, layer), mgx2 * MS, mgy2 * MS).xyz * 2.0 - 1.0;
-        normalK[k] = normalize(normalK[k] + (mR * mt.x + mU * mt.y) * 0.9);
+        vec3 mt = mix(textureGrad(tLayerNormal, vec3(mUv + mOffA, layer), mgx2 * MS, mgy2 * MS).xyz,
+                      textureGrad(tLayerNormal, vec3(mUv + mOffB, layer), mgx2 * MS, mgy2 * MS).xyz, mMix) * 2.0 - 1.0;
+        vec3 mn = mR * mt.x + mU * mt.y;
+        normalK[k] = normalize(mix(normalK[k], N, farTile * 0.8) + mn * 0.9);
       }
 #endif
     }
