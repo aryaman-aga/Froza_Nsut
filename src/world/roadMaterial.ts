@@ -8,7 +8,10 @@
  *   terrainMaterial.ts, with the terrain's normal), so the road edge melts into the ground with no visible seam.
  */
 import { MeshStandardMaterial, Vector4, type Texture } from 'three';
-import { TERRAIN_FRAGMENT_PARS, type TerrainUniforms } from './terrainMaterial';
+import { LAYER_NAMES, TERRAIN_FRAGMENT_PARS, type TerrainUniforms } from './terrainMaterial';
+
+/** Terrain layer used for shoulder and skirt gravel when terrain uniforms exist (LAYER_NAMES[5] = 'dirt'). */
+const VERGE_LAYER_INDEX = LAYER_NAMES.indexOf('dirt');
 
 export interface RoadTextureSet { albedo: Texture; normal: Texture; arm: Texture; tile: number }
 
@@ -43,14 +46,33 @@ vRoadN = normal;
 vTerrainPos = position;
 `;
 
+// Texture units: Apple GPUs (ANGLE on Metal) allow 16 per fragment shader, and the environment takes up to 7
+// (twShadowTex, envMap, dfgLUT, 2-4 cascade maps). With terrain uniforms available, the gravel/dirt of shoulders
+// and skirts comes from the terrain's dirt layer (layer VERGE_LAYER of the layer arrays) instead of separate
+// verge textures, and the skirt shares the terrain's noise: road = 7 units, verge = 8 (same as the terrain).
 const COMMON_PARS = /* glsl */ `
-uniform sampler2D tRoadAlbedo;
-uniform sampler2D tRoadNormal;
-uniform sampler2D tRoadArm;
+#ifdef ROAD_TERRAIN
+#define tRoadNoise tTerrainNoise
+#else
+uniform sampler2D tRoadNoise;
+#endif
+#ifdef VERGE_LAYER
+#ifndef ROAD_TERRAIN
+uniform highp sampler2DArray tLayerAlbedo;
+uniform highp sampler2DArray tLayerNormal;
+uniform highp sampler2DArray tLayerArm;
+#endif
+vec4 vergeAlbedo(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tLayerAlbedo, vec3(uv, VERGE_LAYER), gx, gy); }
+vec3 vergeNormal(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tLayerNormal, vec3(uv, VERGE_LAYER), gx, gy).xyz; }
+vec3 vergeArm(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tLayerArm, vec3(uv, VERGE_LAYER), gx, gy).xyz; }
+#else
 uniform sampler2D tVergeAlbedo;
 uniform sampler2D tVergeNormal;
 uniform sampler2D tVergeArm;
-uniform sampler2D tRoadNoise;
+vec4 vergeAlbedo(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tVergeAlbedo, uv, gx, gy); }
+vec3 vergeNormal(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tVergeNormal, uv, gx, gy).xyz; }
+vec3 vergeArm(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tVergeArm, uv, gx, gy).xyz; }
+#endif
 uniform vec4 uRoadTiles;   // 1/road tile, 1/verge tile, 0, 0
 varying vec4 vRoad;
 varying vec4 vRoadB;
@@ -68,6 +90,9 @@ vec3 roadDetailNormal(vec3 N, vec3 F, vec3 tn) {
 `;
 
 const ROAD_PARS = /* glsl */ `
+uniform sampler2D tRoadAlbedo;
+uniform sampler2D tRoadNormal;
+uniform sampler2D tRoadArm;
 ${COMMON_PARS}
 RoadSurf roadSurface() {
   RoadSurf S;
@@ -124,9 +149,9 @@ RoadSurf roadSurface() {
   vec2 vuv = vec2(u, v) * uRoadTiles.y;
   vec2 vgx = dFdx(vuv), vgy = dFdy(vuv);
   if (vergeT > 0.0) {
-    vec4 va = textureGrad(tVergeAlbedo, vuv, vgx, vgy);
-    vec3 vn = textureGrad(tVergeNormal, vuv, vgx, vgy).xyz * 2.0 - 1.0;
-    vec3 vr = textureGrad(tVergeArm, vuv, vgx, vgy).xyz;
+    vec4 va = vergeAlbedo(vuv, vgx, vgy);
+    vec3 vn = vergeNormal(vuv, vgx, vgy) * 2.0 - 1.0;
+    vec3 vr = vergeArm(vuv, vgx, vgy);
     albedo = mix(albedo, va.rgb * (0.85 + 0.3 * nzF.b), vergeT);
     tn = mix(tn, vn, vergeT);
     rough = mix(rough, vr.g, vergeT);
@@ -179,9 +204,10 @@ RoadSurf vergeSurface(vec3 wp) {
   float out_ = abs(u) - (hw + sh);           // 0 at the shoulder edge, skirt width at the outer edge
   vec4 nzF = texture(tRoadNoise, vec2(v * 0.083, u * 0.09 + 0.71));
   vec2 vuv = vec2(u, v) * uRoadTiles.y;
-  vec4 va = texture(tVergeAlbedo, vuv);
-  vec3 vn = texture(tVergeNormal, vuv).xyz * 2.0 - 1.0;
-  vec3 vr = texture(tVergeArm, vuv).xyz;
+  vec2 vgx = dFdx(vuv), vgy = dFdy(vuv);
+  vec4 va = vergeAlbedo(vuv, vgx, vgy);
+  vec3 vn = vergeNormal(vuv, vgx, vgy) * 2.0 - 1.0;
+  vec3 vr = vergeArm(vuv, vgx, vgy);
   vec3 N = normalize(vRoadN);
   vec3 F = normalize(vForwardW - N * dot(N, vForwardW));
 #ifdef ROAD_TERRAIN
@@ -243,12 +269,21 @@ export function createRoadMaterials(o: RoadMaterialOptions): { road: MeshStandar
     uRoadTiles: { value: new Vector4(1 / Math.max(0.1, o.set.tile), 1 / Math.max(0.1, o.verge.tile), 0, 0) },
   };
   const roadDefs: Record<string, string | number> = {};
-  if (o.antiTile) roadDefs.ROAD_ANTITILE = '';
-  const road = makeMaterial(`road-${o.kind}`, ROAD_PARS, 'RoadSurf rSurf = roadSurface();', uniforms, roadDefs, -4);
   const vergeDefs: Record<string, string | number> = {};
+  if (o.antiTile) roadDefs.ROAD_ANTITILE = '';
+  if (o.terrain) {
+    // Shoulder/skirt gravel from the terrain's dirt layer (see the texture-unit note above).
+    roadDefs.VERGE_LAYER = vergeDefs.VERGE_LAYER = `${VERGE_LAYER_INDEX}.0`;
+    uniforms.tLayerAlbedo = o.terrain.tLayerAlbedo;
+    uniforms.tLayerNormal = o.terrain.tLayerNormal;
+    uniforms.tLayerArm = o.terrain.tLayerArm;
+    delete uniforms.tVergeAlbedo; delete uniforms.tVergeNormal; delete uniforms.tVergeArm;
+  }
+  const road = makeMaterial(`road-${o.kind}`, ROAD_PARS, 'RoadSurf rSurf = roadSurface();', uniforms, roadDefs, -4);
   let vergePars = VERGE_PARS;
   const vergeUniforms = { ...uniforms };
   if (o.terrain) {
+    delete vergeUniforms.tRoadNoise;
     vergeDefs.ROAD_TERRAIN = '';
     vergeDefs.TERRAIN_K = 2;
     vergePars = `${TERRAIN_FRAGMENT_PARS}\n${VERGE_PARS}`;
