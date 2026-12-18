@@ -412,7 +412,14 @@ export async function createUI(ctx: GameContext, deps: UIDeps): Promise<Tarnwald
   /* ---------------------------------------------------------------- size and DPR */
 
   let dprQuery: MediaQueryList | null = null;
+  // Every UI size is in CSS px, laid out for ~1600×900. On bigger windows (a 4K screen at 1× scale) scale the
+  // whole UI up so it keeps its proportions; never below 1, so small windows keep the 13 px minimum.
+  const fitUi = () => {
+    const s = Math.min(2.4, Math.max(1, Math.min(window.innerWidth / 1600, window.innerHeight / 900)));
+    root.style.zoom = s === 1 ? '' : s.toFixed(3);
+  };
   const onResize = () => {
+    fitUi();
     hud.minimap.resize();
     if (map.isOpen) { map.resize(); map.draw(); }
     title.refresh(ctx);
@@ -424,6 +431,7 @@ export async function createUI(ctx: GameContext, deps: UIDeps): Promise<Tarnwald
   };
   function onDpr() { onResize(); watchDpr(); }
   window.addEventListener('resize', onResize);
+  fitUi();
   watchDpr();
 
   /* ---------------------------------------------------------------- debug hooks (screenshots, smoke checks) */
