@@ -6,3 +6,4 @@ assets-src/cache/
 .DS_Store
 tools/**/__pycache__/
 tools/test/out/
+tools/publish/plan.json
