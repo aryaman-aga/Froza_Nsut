@@ -46,9 +46,9 @@ export interface AtmosphereParams {
 }
 
 export const ATMOSPHERE_PRESETS: Record<'golden' | 'midday' | 'overcast', AtmosphereParams> = {
-  golden: { hazeDensity: 1 / 21000, hazeHeight: 1600, mistDensity: 1 / 7000, mistHeight: 140, h0: 0, mieStrength: 0.12, mieG: 0.78, extinction: [0.82, 1.0, 1.22] },
+  golden: { hazeDensity: 1 / 28000, hazeHeight: 1600, mistDensity: 1 / 16000, mistHeight: 140, h0: 0, mieStrength: 0.12, mieG: 0.78, extinction: [0.82, 1.0, 1.22] },
   midday: { hazeDensity: 1 / 36000, hazeHeight: 1800, mistDensity: 1 / 20000, mistHeight: 120, h0: 0, mieStrength: 0.05, mieG: 0.75, extinction: [0.85, 1.0, 1.2] },
-  overcast: { hazeDensity: 1 / 13000, hazeHeight: 1400, mistDensity: 1 / 3500, mistHeight: 180, h0: 0, mieStrength: 0.0, mieG: 0.6, extinction: [0.95, 1.0, 1.05] },
+  overcast: { hazeDensity: 1 / 15000, hazeHeight: 1400, mistDensity: 1 / 5000, mistHeight: 180, h0: 0, mieStrength: 0.0, mieG: 0.6, extinction: [0.95, 1.0, 1.05] },
 };
 
 /** Shared uniform objects (the same instances go into every patched material). */

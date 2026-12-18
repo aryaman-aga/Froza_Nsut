@@ -36,9 +36,9 @@ export interface GradeLook {
 }
 
 export const GRADE_LOOKS: Record<LightingPresetId, GradeLook> = {
-  golden: { exposure: 0.0, lift: [0.0, 0.0, 0.006], gamma: [1.0, 1.0, 1.0], gain: [1.02, 1.0, 0.97], contrast: 1.06, saturation: 1.1, vignette: 0.22 },
+  golden: { exposure: 0.0, lift: [0.0, 0.0, 0.006], gamma: [1.0, 1.0, 1.0], gain: [1.03, 1.0, 0.96], contrast: 1.08, saturation: 1.14, vignette: 0.22 },
   midday: { exposure: -0.1, lift: [0.0, 0.0, 0.004], gamma: [1.0, 1.0, 1.0], gain: [1.0, 1.0, 1.0], contrast: 1.06, saturation: 1.08, vignette: 0.2 },
-  overcast: { exposure: 0.15, lift: [0.004, 0.004, 0.006], gamma: [1.0, 1.0, 1.0], gain: [1.0, 1.0, 1.01], contrast: 1.08, saturation: 1.05, vignette: 0.18 },
+  overcast: { exposure: 0.05, lift: [0.002, 0.002, 0.004], gamma: [1.0, 1.0, 1.0], gain: [1.0, 1.0, 1.01], contrast: 1.1, saturation: 1.05, vignette: 0.18 },
 };
 /** Small per-quality exposure bias (stops): lower presets lose AO and bloom, which read slightly brighter. */
 export const PRESET_EXPOSURE_BIAS: Record<PresetId, number> = { ultra: 0, high: 0, medium: 0, low: -0.05 };
