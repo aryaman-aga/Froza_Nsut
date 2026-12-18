@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Headless browser check (architecture §9). Starts a private Vite dev server (or uses SMOKE_URL), opens the
-// game in headless Chromium with software WebGL 2 (SwiftShader: correct but ~50-100x slower than a GPU),
-// waits for window.__tarnwald.ready, takes screenshots and prints a JSON summary.
+// game in headless Chromium (tools/test/chromium.mjs: software WebGL 2 through SwiftShader on Linux, correct but
+// ~50-100x slower than a GPU; the real GPU through Metal on macOS), waits for window.__tarnwald.ready, takes
+// screenshots and prints a JSON summary.
 //
 //   tools/cpu.sh node tools/test/smoke.mjs [options]
 //
@@ -23,10 +24,7 @@ import { createServer as createNetServer } from 'node:net';
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
-
-// Playwright is pre-installed globally (resolvable by require, not by ESM import).
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { launchChromium } from './chromium.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
@@ -78,7 +76,7 @@ const summary = { url: base + opt.url, ready: false, error: null, failures: [], 
 let browser;
 let code = 0;
 try {
-  browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+  browser = await launchChromium();
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   // A build loads its libraries from jsDelivr (vite.config.ts). This sandbox cannot reach the CDN, so serve the same
   // files from node_modules, and only when the requested version is the installed one.

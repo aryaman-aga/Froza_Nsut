@@ -1,4 +1,4 @@
-"""Preview renders for the architecture kit (Cycles CPU, small; wrap the build in tools/cpu.sh)."""
+"""Preview renders for the architecture kit (Cycles, small; wrap the build in tools/cpu.sh)."""
 from __future__ import annotations
 
 import math

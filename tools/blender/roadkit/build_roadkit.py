@@ -4,7 +4,7 @@
     .venv/bin/python tools/blender/roadkit/build_roadkit.py --only guardrail_4m,parapet_4m --preview lineup
     .venv/bin/python tools/blender/roadkit/build_roadkit.py --preview guardrail_curve,lineup --samples 32
 
-Wrap it in tools/cpu.sh when rendering previews (Cycles CPU). Outputs:
+Wrap it in tools/cpu.sh when rendering previews (Cycles). Outputs:
   public/data/models/roadkit.glb.png       kit: one root-level node per catalog id (LOD0, LOD1 children)
   public/data/manifests/roadkit.json       ModelEntry per id (file, node, category, lods, colliders, bounds, castShadow)
   assets-src/blend/roadkit/roadkit.blend   the assembled kit (texture paths relative to assets-src/cache)

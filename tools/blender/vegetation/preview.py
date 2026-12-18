@@ -1,4 +1,4 @@
-"""Preview renders of built vegetation .blend files (Cycles CPU, small and cheap).
+"""Preview renders of built vegetation .blend files (Cycles on common.set_cycles_device, small and cheap).
 
     .venv/bin/python tools/blender/vegetation/preview.py lods tree_fir [--exposure -3.5]
     .venv/bin/python tools/blender/vegetation/preview.py closeup tree_fir
@@ -110,7 +110,7 @@ def place(model_id: str, loc, rot_z=0.0, scale=1.0, lod="LOD0"):
 def setup_render(exposure: float, samples: int, size):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    common.set_cycles_device(sc)
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 6

@@ -1,4 +1,4 @@
-"""Preview scenes for the road-furniture kit (Task 6b). Cycles CPU, small and low-sample.
+"""Preview scenes for the road-furniture kit (Task 6b). Cycles (common.set_cycles_device), small and low-sample.
 
 Instances are placed in GAME space (x east, y up, z south; model front +Z) exactly like the world builder
 does it (origin + quaternion), then converted to Blender with C = (x, -z, y): this checks the placement
@@ -313,7 +313,7 @@ def render(name_or_path, info=None, M=None, samples=32, **kw):  # noqa: F811 (di
 def _render_file(path: Path, size=(800, 450), samples=32, exposure=-2.2):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    common.set_cycles_device(sc)
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 6

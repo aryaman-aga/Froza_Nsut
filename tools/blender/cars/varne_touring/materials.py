@@ -120,8 +120,21 @@ def normal_from_height(H, strength):
     return np.stack([nx / l * 0.5 + 0.5, ny / l * 0.5 + 0.5, nz / l * 0.5 + 0.5], -1)
 
 
-def _text_mask(text, w, h, font_px, x0=0, y0=0, size=None, font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
+def _dejavu(name):
+    """A DejaVu font file from tools/blender/common.py, downloaded once into assets-src/cache/fonts/."""
+    import sys
+    from pathlib import Path
+    blender_tools = str(Path(__file__).resolve().parents[2])
+    if blender_tools not in sys.path:
+        sys.path.insert(0, blender_tools)
+    from common import dejavu_font
+    return str(dejavu_font(name))
+
+
+def _text_mask(text, w, h, font_px, x0=0, y0=0, size=None, font=None):
     from PIL import Image, ImageDraw, ImageFont
+    if font is None:
+        font = _dejavu("DejaVuSans-Bold.ttf")
     img = Image.new("L", size or (w, h), 0)
     d = ImageDraw.Draw(img)
     try:

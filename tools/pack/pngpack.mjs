@@ -4,8 +4,9 @@
 //   import { packContainer, writePng } from './pngpack.mjs'
 //   CLI: node tools/pack/pngpack.mjs <in-file> <out.png> <kind> [key=value ...]
 import { deflateSync, crc32 } from 'node:zlib';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const SIG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -56,7 +57,12 @@ export function writeContainer(outPath, payload, kind, extra = {}) {
   return png.length;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// True when this file is the script node was started with (also from paths with spaces or symlinks).
+function isMain(url) {
+  try { return url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+}
+
+if (isMain(import.meta.url)) {
   const [, , inFile, outFile, kind = 'bin', ...kv] = process.argv;
   if (!inFile || !outFile) {
     console.error('usage: node tools/pack/pngpack.mjs <in-file> <out.png> <kind> [key=value ...]');

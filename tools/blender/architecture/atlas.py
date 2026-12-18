@@ -23,11 +23,12 @@ from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from textures import TEX, build_photo, lin_to_srgb, load, save, srgb_to_lin  # noqa: E402
+from common import dejavu_font  # noqa: E402  (textures put tools/blender on sys.path)
 
 DW, DH = 2048, 2048
 MW, MH = 1024, 2048
 PAD = 6
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+FONT = "DejaVuSerif-Bold.ttf"  # common.dejavu_font() downloads it once into assets-src/cache/fonts/
 
 # Region layout in pixels (x, y, w, h; top-left origin) including PAD on every side.
 LAYOUT = {}
@@ -480,10 +481,11 @@ def draw_sign(r: Region, text, seed, bg=(0.06, 0.045, 0.03), fg=(0.62, 0.48, 0.2
     img = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(img)
     fs = int(h * size)
-    font = ImageFont.truetype(FONT, fs)
+    font_file = str(dejavu_font(FONT))
+    font = ImageFont.truetype(font_file, fs)
     while d.textlength(text, font=font) > w - 2 * PAD - 40 and fs > 10:
         fs -= 2
-        font = ImageFont.truetype(FONT, fs)
+        font = ImageFont.truetype(font_file, fs)
     tw = d.textlength(text, font=font)
     d.text(((w - tw) / 2, (h - fs) / 2 - fs * 0.12), text, fill=255, font=font)
     t = np.asarray(img, np.float32) / 255.0

@@ -13,6 +13,8 @@ import hashlib
 import io
 import json
 import shutil
+import ssl
+import sys
 import time
 import urllib.request
 import zipfile
@@ -35,6 +37,20 @@ Image.MAX_IMAGE_PIXELS = None
 # Downloads (CC0 only: Poly Haven, ambientCG), cached under assets-src/cache/
 # ----------------------------------------------------------------------------------------------
 
+def _tls_context() -> ssl.SSLContext | None:
+    """None (the default) except on macOS, where certifi's CA bundle is added: a python.org Python has no CA
+    certificates of its own until its "Install Certificates" step, and every download would fail."""
+    if sys.platform != "darwin":
+        return None
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except ImportError:
+        pass
+    return ctx
+
+
 def fetch(url: str, dest: Path, md5: str | None = None) -> Path:
     dest = Path(dest)
     if dest.exists() and dest.stat().st_size > 0:
@@ -44,7 +60,7 @@ def fetch(url: str, dest: Path, md5: str | None = None) -> Path:
     tmp = dest.with_suffix(dest.suffix + ".part")
     for attempt in range(5):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r, open(tmp, "wb") as f:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300, context=_tls_context()) as r, open(tmp, "wb") as f:
                 shutil.copyfileobj(r, f, 1 << 20)
             tmp.replace(dest)
             return dest

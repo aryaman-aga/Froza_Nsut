@@ -10,9 +10,9 @@
 // For texture sets, textures and skies: file exists, decodes, dimensions.
 // Also lists catalog ids that have no model yet (with --by: only that producer's ids).
 // Exit code 1 if there are errors.
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { NodeIO, Logger } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -212,4 +212,9 @@ async function main() {
   process.exit(errors.length ? 1 : 0);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+// True when this file is the script node was started with (also from paths with spaces or symlinks).
+function isMain(url) {
+  try { return url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+}
+
+if (isMain(import.meta.url)) main();

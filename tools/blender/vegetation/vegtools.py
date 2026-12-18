@@ -477,7 +477,7 @@ class Atlas:
         cam.rotation_euler = (0, 0, 0)
         sc.camera = cam
         sc.render.engine = "CYCLES"
-        sc.cycles.device = "CPU"
+        common.set_cycles_device(sc)
         sc.cycles.samples = samples
         sc.cycles.use_denoising = False
         sc.cycles.max_bounces = 0
@@ -743,7 +743,7 @@ def ground_plane(size: float = 60.0, color=(0.075, 0.07, 0.05)):
 
 
 def render(path: Path, cam_loc, target, size=(800, 600), samples: int = 24, lens: float = 50.0, exposure: float = 0.0):
-    """Cycles CPU preview (no extra ground; call ground_plane() yourself)."""
+    """Cycles preview (no extra ground; call ground_plane() yourself)."""
     return common.render_preview(path, cam_loc, target, size=size, samples=samples, lens=lens, ground=False, exposure=exposure)
 
 

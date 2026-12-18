@@ -21,7 +21,8 @@
 //
 // Runtime note: geometry is quantized (normalized int attributes + a node transform). Code that bakes a
 // mesh into world/model space must convert attributes to Float32 first: see src/core/gltfUtil.ts.
-import { statSync } from 'node:fs';
+import { statSync, realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { NodeIO, Logger } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, prune, weld, meshopt, textureCompress } from '@gltf-transform/functions';
@@ -132,7 +133,12 @@ export async function optimizeGlb(input, output, { maxTexture = 2048, quality = 
   return { out: output, bytes, glbBytes: glb.byteLength, triangles, lods, nodes, textures, inputBytes: statSync(input).size };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// True when this file is the script node was started with (also from paths with spaces or symlinks).
+function isMain(url) {
+  try { return url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+}
+
+if (isMain(import.meta.url)) {
   try {
     const a = parseArgs(process.argv.slice(2));
     const stats = await optimizeGlb(a.input, a.output, a);

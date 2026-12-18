@@ -1,4 +1,4 @@
-"""Preview renders of the Ravelle GT (Cycles CPU, Poly Haven HDRI world).
+"""Preview renders of the Ravelle GT (Cycles on common.set_cycles_device, Poly Haven HDRI world).
 
     tools/cpu.sh .venv/bin/python tools/blender/car/preview.py [--views front34,rear34,side,top,cockpit,...]
         [--size 800x450] [--samples 24] [--hdri studio_small_09|alps_field] [--paint r,g,b] [--tag name]
@@ -105,7 +105,7 @@ def render(view, size, samples, tag, floor=True):
         cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     sc.camera = cam
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    common.set_cycles_device(sc)
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 8

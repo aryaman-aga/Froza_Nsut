@@ -8,9 +8,9 @@
 // Fragments are merged in file-name order; the same key from two fragments is an error.
 // `files` gets { bytes } for every referenced file plus the world files, for the loading progress bar.
 // Missing referenced files are reported (and fail the run with --strict).
-import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, renameSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DATA = join(ROOT, 'public', 'data');
@@ -98,7 +98,12 @@ export function mergeManifest({ strict = false, quiet = false } = {}) {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// True when this file is the script node was started with (also from paths with spaces or symlinks).
+function isMain(url) {
+  try { return url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+}
+
+if (isMain(import.meta.url)) {
   try {
     mergeManifest({ strict: process.argv.includes('--strict') });
   } catch (e) {

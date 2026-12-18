@@ -1,0 +1,41 @@
+# Python packages for Tarnwald's tools: Blender as a module (tools/blender), the world build (tools/world),
+# texture and sky processing (tools/assets/textures), PNG packing (tools/pack) and the Python tests.
+# Pinned to the exact versions of the build venv the project was made with (.venv/bin/pip freeze).
+#
+# bpy 5.3.1 needs Python 3.13 exactly (its wheels are cp313 only): create .venv with python3.13.
+# On macOS, bpy 5.3.1 has wheels for Apple Silicon only (arm64, macOS 13 or later), and so do numba 0.68.1
+# and llvmlite 0.50.0 for Python 3.13: Intel Macs can't install this set.
+#
+#   .venv/bin/python -m pip install -r requirements.txt      (tools/setup/setup.sh does this)
+#
+# Not listed: matplotlib. tools/blender/car/details.py tries `from matplotlib.path import Path` and falls back
+# to its own point-in-polygon test; the build venv never had it, so leaving it out keeps the geometry the same.
+
+# Imported by the code
+bpy==5.3.1                 # Blender as a Python module (also provides mathutils, bmesh)
+numpy==2.5.5
+scipy==1.18.1
+numba==0.68.1
+pillow==13.0.0             # import PIL
+OpenEXR==3.5.5             # tools/assets/textures/texlib.py (EXR maps and HDRIs)
+pytest==9.2.0              # tools/world/tests, tools/assets/textures/test_textures.py
+
+# Their dependencies, at the same versions as in the build venv
+llvmlite==0.50.0           # numba
+attrs==26.1.0              # bpy -> cattrs
+cattrs==26.2.1             # bpy
+certifi==2026.11.20        # bpy -> requests; also the CA bundle the download helpers use on macOS
+charset-normalizer==3.5.3  # bpy -> requests
+Cython==3.3.2              # bpy
+idna==3.22                 # bpy -> requests
+requests==2.34.2           # bpy
+typing_extensions==4.16.0  # bpy -> cattrs
+urllib3==2.8.1             # bpy -> requests
+zstandard==0.26.0          # bpy
+iniconfig==2.3.1           # pytest
+packaging==26.4            # pytest
+pluggy==1.7.0              # pytest
+Pygments==2.21.0           # pytest
+
+# In the build venv but imported by nothing committed; kept so both venvs match
+ImageIO==2.38.2

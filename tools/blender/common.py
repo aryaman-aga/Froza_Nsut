@@ -1,8 +1,9 @@
 """Shared helpers for Tarnwald's headless Blender scripts.
 
-Run scripts with the project venv (Blender is the `bpy` module, there is no `blender` binary):
+Run scripts with the project venv from the repository root (Blender is the `bpy` module, there is no
+`blender` binary):
 
-    /home/user/tarnwald/.venv/bin/python tools/blender/<area>/<script>.py
+    .venv/bin/python tools/blender/<area>/<script>.py
 
 Keep area-specific helpers in your own folder; only add here what every area needs, and keep these
 signatures stable (other builders use them).
@@ -20,7 +21,10 @@ import json
 import math
 import os
 import shutil
+import ssl
 import subprocess
+import sys
+import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -40,6 +44,20 @@ UA = {"User-Agent": "tarnwald-asset-build/1.0"}  # Poly Haven rejects urllib's d
 # Downloads (all CC0: Poly Haven, ambientCG). Cached under assets-src/cache/.
 # ----------------------------------------------------------------------------------------------
 
+def _tls_context() -> ssl.SSLContext | None:
+    """None (the default) except on macOS, where certifi's CA bundle is added: a python.org Python has no CA
+    certificates of its own until its "Install Certificates" step, and every download would fail."""
+    if sys.platform != "darwin":
+        return None
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except ImportError:
+        pass
+    return ctx
+
+
 def fetch(url: str, dest: Path, md5: str | None = None) -> Path:
     """Download url to dest unless already there (and matching md5 if given)."""
     dest = Path(dest)
@@ -50,7 +68,7 @@ def fetch(url: str, dest: Path, md5: str | None = None) -> Path:
     tmp = dest.with_suffix(dest.suffix + ".part")
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(tmp, "wb") as f:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120, context=_tls_context()) as r, open(tmp, "wb") as f:
                 shutil.copyfileobj(r, f, 1 << 20)
             tmp.replace(dest)
             return dest
@@ -116,18 +134,108 @@ def ambientcg_texture(asset_id: str, res: str = "2K", fmt: str = "PNG") -> Path:
     return folder
 
 
+DEJAVU_URL = "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2"
+DEJAVU_MD5 = "d0efec10b9f110a32e9b8f796e21782c"
+
+
+def dejavu_font(name: str) -> Path:
+    """A DejaVu 2.37 font file by name, e.g. "DejaVuSerif-Bold.ttf", from the upstream release, downloaded once
+    into assets-src/cache/fonts/dejavu/ so that every machine draws with the same file. (The scripts used Debian's
+    /usr/share/fonts copy before, which Pillow draws pixel-identically.) DejaVu's licence is the Bitstream Vera
+    one, not OFL: new text should use an OFL font, fetched like tools/blender/roadkit/signs.py fetches Barlow."""
+    dest = CACHE / "fonts" / "dejavu" / name
+    if not dest.exists():
+        archive = fetch(DEJAVU_URL, CACHE / "fonts" / "dejavu-fonts-ttf-2.37.tar.bz2", DEJAVU_MD5)
+        with tarfile.open(archive) as tf:
+            data = tf.extractfile(f"dejavu-fonts-ttf-2.37/ttf/{name}").read()
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".part")
+        tmp.write_bytes(data)
+        tmp.replace(dest)
+    return dest
+
+
 # ----------------------------------------------------------------------------------------------
 # Scene and objects
 # ----------------------------------------------------------------------------------------------
 
 def reset_scene() -> None:
-    """Empty scene, metric units, Cycles on CPU."""
+    """Empty scene, metric units, Cycles on this machine's render device (set_cycles_device)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.unit_settings.system = "METRIC"
     sc.unit_settings.scale_length = 1.0
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    set_cycles_device(sc)
+
+
+# ----------------------------------------------------------------------------------------------
+# Cycles render device
+# ----------------------------------------------------------------------------------------------
+
+_GPU_BACKENDS = ("METAL",) if sys.platform == "darwin" else ("OPTIX", "CUDA", "HIP", "ONEAPI")
+_device_reported = False
+
+
+def set_cycles_device(scene=None) -> str:
+    """Set the Cycles render device of `scene` (default: the current scene); returns "GPU" or "CPU".
+
+    TARNWALD_CYCLES_DEVICE=CPU or GPU overrides. By default macOS renders on the GPU through Metal when Blender
+    finds a Metal device, and everything else on the CPU (Linux as before). Every render and bake goes through
+    here: reset_scene() and render_preview() call it, and scripts that set up their own render call it instead
+    of setting scene.cycles.device. Call it again after bpy.ops.wm.read_factory_settings(), which resets the
+    device preferences (reset_scene() does).
+
+    It also keeps the open .blend's absolute path and the hostname out of the rendered files' metadata: previews
+    are committed, and those would name the machine's folders."""
+    global _device_reported
+    sc = scene or bpy.context.scene
+    want = os.environ.get("TARNWALD_CYCLES_DEVICE", "").strip().upper()
+    if want not in ("", "CPU", "GPU"):
+        raise ValueError(f"TARNWALD_CYCLES_DEVICE must be CPU or GPU, not {want!r}")
+    device, note = "CPU", ("TARNWALD_CYCLES_DEVICE=CPU" if want else "")
+    if want == "GPU" or (not want and sys.platform == "darwin"):
+        gpu = _enable_gpu_devices()
+        if gpu:
+            device, note = "GPU", gpu
+        elif want == "GPU":
+            raise RuntimeError(f"TARNWALD_CYCLES_DEVICE=GPU, but Blender found no {'/'.join(_GPU_BACKENDS)} device")
+        else:
+            note = "Blender found no Metal device"
+    sc.cycles.device = device
+    sc.render.use_stamp_filename = False
+    sc.render.use_stamp_hostname = False
+    if note and not _device_reported:
+        print(f"cycles: rendering on the {device} ({note})", file=sys.stderr, flush=True)
+        _device_reported = True
+    return device
+
+
+def _enable_gpu_devices() -> str | None:
+    """Select the first GPU backend with a device in the Cycles add-on preferences (compute_device_type), refresh
+    its device list and enable its GPUs (not the CPU: CPU + GPU together is slower with Metal). Returns e.g.
+    "METAL: Apple M2 Pro (GPU - 19 cores)", or None if there is no GPU device."""
+    addon = bpy.context.preferences.addons.get("cycles")
+    if addon is None:
+        return None
+    prefs = addon.preferences
+    before = prefs.compute_device_type
+    for backend in _GPU_BACKENDS:
+        try:
+            prefs.compute_device_type = backend
+        except TypeError:  # this Blender build has no such backend
+            continue
+        prefs.refresh_devices()
+        gpus = [d for d in prefs.devices if d.type == backend]
+        for d in prefs.devices:
+            d.use = d.type == backend
+        if gpus and prefs.has_active_device():
+            return f"{backend}: " + ", ".join(d.name for d in gpus)
+    try:
+        prefs.compute_device_type = before
+    except TypeError:
+        pass
+    return None
 
 
 def import_gltf(path: Path | str) -> list:
@@ -241,7 +349,7 @@ def optimize(glb: Path | str, out_png: Path | str, max_texture: int = 2048, qual
 
 
 # ----------------------------------------------------------------------------------------------
-# Preview renders (Cycles CPU: keep them small; CPU is shared by every builder)
+# Preview renders (Cycles on set_cycles_device: keep them small, the machine is shared by every builder)
 # ----------------------------------------------------------------------------------------------
 
 def preview_world(sun_elevation_deg: float = 25.0, sun_rotation_deg: float = 210.0, strength: float = 1.0) -> None:
@@ -269,7 +377,7 @@ def preview_world(sun_elevation_deg: float = 25.0, sun_rotation_deg: float = 210
 
 def render_preview(path: Path | str, location, target, size=(800, 600), samples: int = 32, lens: float = 50.0,
                    ground: bool = True, exposure: float = 0.0) -> Path:
-    """Render a Cycles CPU preview from `location` looking at `target` (Blender coordinates)."""
+    """Render a Cycles preview (on set_cycles_device) from `location` looking at `target` (Blender coordinates)."""
     from mathutils import Vector
 
     sc = bpy.context.scene
@@ -293,7 +401,7 @@ def render_preview(path: Path | str, location, target, size=(800, 600), samples:
     cam.rotation_euler = (Vector(target) - Vector(location)).to_track_quat("-Z", "Y").to_euler()
     sc.camera = cam
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    set_cycles_device(sc)
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = size

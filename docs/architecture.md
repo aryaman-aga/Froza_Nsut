@@ -58,18 +58,21 @@ tools/
   world/             Python world builder -> public/data/world/*
   blender/           common.py (shared bpy helpers) + one folder per area (vegetation/, car/, architecture/, roadkit/)
   assets/            catalog.json (the model ids), optimize_glb.mjs, merge_manifest.mjs, check_assets.mjs, texture/sky processing
-  test/              smoke.mjs (headless browser check), helpers
+  test/              smoke.mjs (headless browser check), chromium.mjs (its browser launcher), test_cpu.sh, helpers
+  setup/             setup.sh (one-time setup: .venv, node_modules, Playwright's Chromium; --check verifies)
+  cpu.sh             runs a heavy job in a limited number of CPU slots
 assets-src/          downloads cache (cache/, git-ignored), .blend sources (blend/), preview renders (previews/)
 tests/               vitest unit tests
 ```
 
 ## 4. Python, Blender, Node tooling
 
-- Python venv: `/home/user/tarnwald/.venv/bin/python` (Python 3.13, `bpy` 5.3.1, numpy, scipy, numba, pillow). Import Blender with `import bpy` in that interpreter. There's no `blender` executable.
-- Blender runs headless: no GPU, so use **Cycles on CPU** for renders and bakes (keep samples low for previews). EEVEE is unavailable.
+- Python venv: `.venv/bin/python`, run from the repository root (Python 3.13, `bpy` 5.3.1, numpy, scipy, numba, pillow). The versions are pinned in `requirements.txt`, and `tools/setup/setup.sh` makes the venv. Import Blender with `import bpy` in that interpreter. There's no `blender` executable.
+- Blender runs headless, so renders and bakes use **Cycles** (keep samples low for previews). EEVEE is unavailable. The device comes from `common.set_cycles_device(scene)`: the GPU through Metal on macOS when Blender finds a Metal device, otherwise the CPU (the Linux cloud container has no GPU). `TARNWALD_CYCLES_DEVICE=CPU` or `GPU` overrides it. `reset_scene()` and `render_preview()` call it; a script that sets up its own render calls it instead of setting `scene.cycles.device`.
+- Text baked into textures (architecture signs, tyre lettering) uses DejaVu from `common.dejavu_font(name)`, downloaded once into `assets-src/cache/fonts/dejavu/`. DejaVu's licence is the Bitstream Vera one, not OFL: new text should use an OFL font fetched the same way, as `tools/blender/roadkit/signs.py` does with Barlow.
 - Blender's bundled glTF exporter has no Draco or meshopt. Export a plain GLB, then optimise with glTF-Transform in Node (`@gltf-transform/*` are dev dependencies; `sharp` is available for WebP).
 - Poly Haven API: `https://api.polyhaven.com` (assets, files), downloads from `https://dl.polyhaven.org`. ambientCG: `https://ambientcg.com/api/v2/full_json?...` and its download links. All CC0. Cache downloads under `assets-src/cache/`.
-- **CPU is scarce (4 cores shared by all builders).** Keep Cycles samples and resolutions modest, never run more than one heavy render or bake at a time in your task, and prefer `nice -n 10` for long jobs.
+- **CPU is scarce (in the cloud container, 4 cores shared by all builders).** Keep Cycles samples and resolutions modest, never run more than one heavy render or bake at a time in your task, and run long jobs through `tools/cpu.sh <command…>`. It runs them at `nice -n 10` in one of a limited number of slots (`CPU_SLOTS`, default three quarters of the cores and at least 2), waiting for a free one.
 
 ## 5. World data (written by `tools/world`, read by `src/world/worldData.ts`)
 
@@ -286,12 +289,14 @@ All shared types live in `src/core/contracts.ts`. Summary:
 
 - **Unit tests:** `npx vitest run` (Node). Keep pure logic (physics, world queries, routing, PNG) covered.
 - **Type check:** `npm run typecheck` must pass before you report done.
-- **Headless browser check:** `node tools/test/smoke.mjs [--url /?test=<scenario>] [--shots name:x,y,z,tx,ty,tz ...]`. It starts Vite (or uses `SMOKE_URL`), loads the page in headless Chromium (software WebGL 2 via SwiftShader, so slow), waits for `window.__tarnwald.ready`, captures console errors, writes screenshots to `tools/test/out/`, and prints renderer stats.
-  - Software rendering is about 50–100× slower than a real GPU, so judge correctness and the look from it, never frame rate.
+- **Tools:** `tools/setup/setup.sh --check` checks the toolchain; `sh tools/test/test_cpu.sh` tests `tools/cpu.sh`.
+- **Headless browser check:** `node tools/test/smoke.mjs [--url /?test=<scenario>] [--shots name:x,y,z,tx,ty,tz ...]`. It starts Vite (or uses `SMOKE_URL`), loads the page in headless Chromium, waits for `window.__tarnwald.ready`, captures console errors, writes screenshots to `tools/test/out/`, and prints renderer stats.
+  - WebGL 2 runs on the real GPU on macOS (ANGLE on Metal) and on software rendering on Linux (ANGLE on SwiftShader): `tools/test/chromium.mjs` picks the launch flags, and `TARNWALD_GL=software` forces software rendering anywhere.
+  - Software rendering is about 50–100× slower than a real GPU, so on Linux judge correctness and the look from it, never frame rate.
   - Use small viewports for speed (default 960×540).
 - **Debug hooks:** `window.__tarnwald` exposes `ready`, `ctx`, `setCamera(x, y, z, tx, ty, tz)`, `teleport(x, z, heading)`, `scenario(name)`, `stats()`. Add hooks you need, but don't remove others'.
 - **Look at your output.** Use the Read tool on the screenshots and preview renders you produce. Photo-realism is the goal: compare against real-world references from memory, and iterate.
-- **Blender previews:** render with Cycles CPU at low samples (e.g. 32 with denoise) at ~800 px. Save them to `assets-src/previews/<asset>/*.png` and look at them.
+- **Blender previews:** render with Cycles at low samples (e.g. 32 with denoise) at ~800 px. Save them to `assets-src/previews/<asset>/*.png` and look at them.
 
 ## 10. Ownership
 

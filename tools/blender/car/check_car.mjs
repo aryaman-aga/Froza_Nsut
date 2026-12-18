@@ -14,9 +14,9 @@
 //   * bounding box (mirrors excluded) within 3 cm of 4.55 × 1.25 × 1.95, tyres touch y = 0;
 //   * no negative scale on any node; triangles ≤ 220k; textures ≤ 2048; file ≤ 12 MiB.
 // Exit code 1 on any failure.
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { NodeIO, Logger } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
@@ -281,7 +281,12 @@ export async function checkCar(file = DEFAULT) {
   return { ok: fails.length === 0, fails, notes, triangles: tris, extents: ext };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// True when this file is the script node was started with (also from paths with spaces or symlinks).
+function isMain(url) {
+  try { return url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+}
+
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const file = args.find((a) => !a.startsWith('--')) ?? DEFAULT;
   const r = await checkCar(file);

@@ -3,7 +3,7 @@
 //
 //   tools/cpu.sh node tests/audio_browser.mjs [--url "/?test=1&preset=low&scale=0.5"] [--size 480x270]
 //
-// 1. Loads the game in headless Chromium (software WebGL), waits for window.__tarnwald.ready.
+// 1. Loads the game in headless Chromium (WebGL as in tools/test/chromium.mjs), waits for window.__tarnwald.ready.
 // 2. Clicks the page with a real (trusted) mouse click whose handler calls __tarnwald.audio.resume(),
 //    as the Drive button does, and checks the AudioContext is running and the engine worklet loaded.
 // 3. Holds W (keyboard throttle) for a few seconds and samples rpm, input throttle and the master output
@@ -13,9 +13,8 @@ import { createServer as createNetServer } from 'node:net';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
+import { launchChromium } from '../tools/test/chromium.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = { url: '/?test=1&preset=low&scale=0.5', size: '480x270', timeout: 600000 };
@@ -48,7 +47,7 @@ try {
     base = `http://127.0.0.1:${port}`;
   }
   summary.url = base + opt.url;
-  browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+  browser = await launchChromium();
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.on('console', (m) => { if (m.type() === 'error') summary.consoleErrors.push(m.text().slice(0, 400)); });
   page.on('pageerror', (e) => summary.pageErrors.push(String(e?.stack || e).slice(0, 800)));
