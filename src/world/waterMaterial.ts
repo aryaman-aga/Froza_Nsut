@@ -137,6 +137,17 @@ const FRAGMENT_OUTPUT = /* glsl */ `
   float NdotV = clamp(dot(wState.n, V), 0.0, 1.0);
   float F = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
   vec3 refl = reflectedLight.indirectSpecular;
+  // Without a planar reflection the IBL mirrors open sky even where the valley walls would be: rays near the
+  // horizon (and in the gorge, up to ~35 degrees) see hazy hillside, not sky. Darken them toward it.
+  {
+    vec3 Rw = reflect(-V, wState.n);
+#ifdef WATER_RIVER
+    float open = smoothstep(0.05, 0.6, Rw.y);
+#else
+    float open = smoothstep(0.02, 0.32, Rw.y);
+#endif
+    refl *= mix(vec3(0.17, 0.19, 0.19), vec3(1.0), open * open);
+  }
 #ifndef WATER_RIVER
   if (uWaterParams.y > 0.5) {
     vec4 rc = uReflMatrix * vec4(vWaterPos, 1.0);
