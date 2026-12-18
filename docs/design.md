@@ -4,6 +4,8 @@ An open-world driving game that runs in the browser, aiming as close to photo-re
 
 Status: approved by the owner on 2026-12-18 ("solo challenges for now, design sounds right, go ahead"; "display resolution based on system capabilities").
 
+**Addendum (2026-12-18):** `docs/superpowers/specs/2026-12-18-other-cars-design.md` adds traffic, a garage of five cars and a ghost car on timed routes. Where they differ, the addendum wins.
+
 ---
 
 ## 1. Intent
@@ -31,8 +33,7 @@ Why it matters to them: they want to learn how these games are made and to own s
 
 ## 3. Non-goals (for this version)
 
-- Traffic, AI opponents, multiplayer.
-- More than one car (one car with a choice of paint colors).
+- AI opponents, multiplayer. (Traffic and a garage of five cars were added by the addendum.)
 - A live day/night cycle or live weather. Three fixed lighting presets instead.
 - Visible damage, tuning or upgrades.
 - Mobile and touch as a target. It may run there at low settings, but isn't designed for it.
