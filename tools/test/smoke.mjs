@@ -11,6 +11,7 @@
 //   --shot name:x,y,z,tx,ty,tz  camera pose screenshot (repeatable). Without --shot: one "default" shot.
 //   --scenario <name>         run window.__tarnwald.scenario(name) after ready
 //   --eval "<js expr>"        evaluate in the page after ready (repeatable); results printed
+//   --init "<js>"             run in the page before its own scripts (repeatable), e.g. to stand in for a host API
 //   --frames <n>              frames to wait before each shot (default 4)
 //   --wait <ms>               extra wait before shots (default 0)
 //   --timeout <ms>            readiness timeout (default 900000)
@@ -29,11 +30,12 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
-const opt = { url: '/?test=1', size: '960x540', shots: [], evals: [], scenario: null, frames: 4, wait: 0, timeout: 900000, out: join(ROOT, 'tools', 'test', 'out'), prefix: '', strict: false };
+const opt = { url: '/?test=1', size: '960x540', shots: [], evals: [], inits: [], scenario: null, frames: 4, wait: 0, timeout: 900000, out: join(ROOT, 'tools', 'test', 'out'), prefix: '', strict: false };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   const v = () => args[++i];
   if (a === '--url') opt.url = v();
+  else if (a === '--init') opt.inits.push(v());
   else if (a === '--size') opt.size = v();
   else if (a === '--shot') opt.shots.push(v());
   else if (a === '--eval') opt.evals.push(v());
@@ -92,6 +94,7 @@ try {
       await route.fulfill({ status: 404, body: '' });
     }
   });
+  for (const js of opt.inits) await page.addInitScript(js);
   page.on('console', (m) => {
     if (m.type() === 'error') summary.consoleErrors.push(m.text().slice(0, 600));
     else if (m.type() === 'warning') summary.warnings++;

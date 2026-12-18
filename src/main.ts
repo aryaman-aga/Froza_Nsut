@@ -70,7 +70,12 @@ function guard(name: string, fn: () => void) {
   }
 }
 
-async function boot() {
+/** What survives a reload when a new version of the published game goes live (the host's claude.hot API). */
+interface HotState { x?: number; z?: number; heading?: number }
+type HotApi = { ready?: (start: (d: HotState) => void) => void; snapshot?: (get: () => HotState) => void; data?: HotState };
+const hot: HotApi | undefined = (window as unknown as { claude?: { hot?: HotApi } }).claude?.hot;
+
+async function boot(resume: HotState = {}) {
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const events = createEventBus();
   const settings = createSettingsStore(events);
@@ -161,8 +166,14 @@ async function boot() {
     ctx.vehicle = sim.state;
     sim.setAssists(settings.value.assists);
     sim.setTransmission(settings.value.transmission);
-    const spawn = parseSpawn(PARAMS.get('spawn')) ?? ctx.world.meta.spawn;
+    const resumed = Number.isFinite(resume.x) && Number.isFinite(resume.z) ? { x: resume.x!, z: resume.z!, heading: Number(resume.heading) || 0 } : null;
+    const spawn = parseSpawn(PARAMS.get('spawn')) ?? resumed ?? ctx.world.meta.spawn;
     sim.teleport(spawn.x, spawn.z, spawn.heading);
+    hot?.snapshot?.(() => {
+      const p = sim.state.position;
+      const f = new Vector3(0, 0, 1).applyQuaternion(sim.state.quaternion);
+      return { x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, heading: Math.round(Math.atan2(f.x, f.z) * 1000) / 1000 };
+    });
 
     const carVis = await attempt('car', async () => (await import('./car/carVisual')).createCarVisual(ctx, sim.spec), () => F.fallbackCar(ctx, sim.spec));
     car = carVis;
@@ -404,7 +415,9 @@ function parseSpawn(s: string | null): { x: number; z: number; heading: number }
   return Number.isFinite(x) && Number.isFinite(z) ? { x, z, heading: Number.isFinite(h) ? h : 0 } : null;
 }
 
-boot().catch((e) => {
+const start = (resume: HotState = {}) => boot(resume ?? {}).catch((e) => {
   debug.error = String(e);
   console.error(e);
 });
+if (hot?.ready) hot.ready(start);
+else start(hot?.data ?? {});
