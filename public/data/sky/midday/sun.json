@@ -1,0 +1,19 @@
+{
+ "direction": [
+  -0.139554,
+  0.741715,
+  0.656037
+ ],
+ "color": [
+  0.99565,
+  1.0,
+  0.91135
+ ],
+ "illuminance": 4.58754,
+ "exposure": -0.93428,
+ "elevationDeg": 47.878,
+ "headingDeg": -12.009,
+ "skyIrradiance": 1.40007,
+ "removedRadiusDeg": 7.0,
+ "source": "polyhaven:kloofendal_48d_partly_cloudy_puresky (CC0)"
+}

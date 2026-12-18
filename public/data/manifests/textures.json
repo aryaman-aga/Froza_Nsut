@@ -1,0 +1,146 @@
+{
+ "terrainLayers": {
+  "grass": {
+   "albedo": "textures/terrain/grass_albedo.webp",
+   "normal": "textures/terrain/grass_normal.webp",
+   "arm": "textures/terrain/grass_arm.webp",
+   "tile": 2.0
+  },
+  "forest": {
+   "albedo": "textures/terrain/forest_albedo.webp",
+   "normal": "textures/terrain/forest_normal.webp",
+   "arm": "textures/terrain/forest_arm.webp",
+   "tile": 2.0
+  },
+  "rock": {
+   "albedo": "textures/terrain/rock_albedo.webp",
+   "normal": "textures/terrain/rock_normal.webp",
+   "arm": "textures/terrain/rock_arm.webp",
+   "tile": 1.8
+  },
+  "scree": {
+   "albedo": "textures/terrain/scree_albedo.webp",
+   "normal": "textures/terrain/scree_normal.webp",
+   "arm": "textures/terrain/scree_arm.webp",
+   "tile": 2.0
+  },
+  "snow": {
+   "albedo": "textures/terrain/snow_albedo.webp",
+   "normal": "textures/terrain/snow_normal.webp",
+   "arm": "textures/terrain/snow_arm.webp",
+   "tile": 2.0
+  },
+  "dirt": {
+   "albedo": "textures/terrain/dirt_albedo.webp",
+   "normal": "textures/terrain/dirt_normal.webp",
+   "arm": "textures/terrain/dirt_arm.webp",
+   "tile": 3.0
+  },
+  "beach": {
+   "albedo": "textures/terrain/beach_albedo.webp",
+   "normal": "textures/terrain/beach_normal.webp",
+   "arm": "textures/terrain/beach_arm.webp",
+   "tile": 2.16
+  },
+  "field": {
+   "albedo": "textures/terrain/field_albedo.webp",
+   "normal": "textures/terrain/field_normal.webp",
+   "arm": "textures/terrain/field_arm.webp",
+   "tile": 2.51
+  }
+ },
+ "roadSurfaces": {
+  "asphalt": {
+   "albedo": "textures/road/asphalt_albedo.webp",
+   "normal": "textures/road/asphalt_normal.webp",
+   "arm": "textures/road/asphalt_arm.webp",
+   "tile": 2.0
+  },
+  "asphalt_old": {
+   "albedo": "textures/road/asphalt_old_albedo.webp",
+   "normal": "textures/road/asphalt_old_normal.webp",
+   "arm": "textures/road/asphalt_old_arm.webp",
+   "tile": 2.2
+  },
+  "cobble": {
+   "albedo": "textures/road/cobble_albedo.webp",
+   "normal": "textures/road/cobble_normal.webp",
+   "arm": "textures/road/cobble_arm.webp",
+   "tile": 2.0
+  },
+  "gravel": {
+   "albedo": "textures/road/gravel_albedo.webp",
+   "normal": "textures/road/gravel_normal.webp",
+   "arm": "textures/road/gravel_arm.webp",
+   "tile": 2.0
+  },
+  "dirt": {
+   "albedo": "textures/road/dirt_albedo.webp",
+   "normal": "textures/road/dirt_normal.webp",
+   "arm": "textures/road/dirt_arm.webp",
+   "tile": 2.0
+  }
+ },
+ "textures": {
+  "water_normal_a": "textures/misc/water_normal_a.webp",
+  "water_normal_b": "textures/misc/water_normal_b.webp",
+  "noise": "textures/misc/noise.webp",
+  "cloud_shadow": "textures/misc/cloud_shadow.webp"
+ },
+ "sky": {
+  "golden": {
+   "background": "sky/golden/bg.jpg",
+   "radiance": "sky/golden/env.png",
+   "sun": {
+    "direction": [
+     -0.689674,
+     0.221955,
+     0.689265
+    ],
+    "color": [
+     1.0,
+     0.89431,
+     0.5799
+    ],
+    "illuminance": 3.75534,
+    "exposure": 0.88779
+   }
+  },
+  "midday": {
+   "background": "sky/midday/bg.jpg",
+   "radiance": "sky/midday/env.png",
+   "sun": {
+    "direction": [
+     -0.139554,
+     0.741715,
+     0.656037
+    ],
+    "color": [
+     0.99565,
+     1.0,
+     0.91135
+    ],
+    "illuminance": 4.58754,
+    "exposure": -0.93428
+   }
+  },
+  "overcast": {
+   "background": "sky/overcast/bg.jpg",
+   "radiance": "sky/overcast/env.png",
+   "sun": {
+    "direction": [
+     -0.463933,
+     0.372532,
+     0.803732
+    ],
+    "color": [
+     1.0,
+     0.83557,
+     0.63323
+    ],
+    "illuminance": 0.09201,
+    "exposure": -0.68777
+   }
+  }
+ }
+}

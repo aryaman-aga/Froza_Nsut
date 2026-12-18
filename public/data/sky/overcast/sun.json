@@ -1,0 +1,19 @@
+{
+ "direction": [
+  -0.463933,
+  0.372532,
+  0.803732
+ ],
+ "color": [
+  1.0,
+  0.83557,
+  0.63323
+ ],
+ "illuminance": 0.09201,
+ "exposure": -0.68777,
+ "elevationDeg": 21.872,
+ "headingDeg": -29.995,
+ "skyIrradiance": 4.01407,
+ "removedRadiusDeg": 10.0,
+ "source": "polyhaven:kloofendal_overcast_puresky (CC0)"
+}
