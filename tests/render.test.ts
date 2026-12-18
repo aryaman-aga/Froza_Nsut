@@ -210,6 +210,15 @@ describe('resolution controller', () => {
     feed(r, r.targetMs, 1);
     expect(r.scale).toBeLessThan(1);
   });
+
+  it('ignores a GPU timer that reads longer than the frames (ANGLE Metal)', () => {
+    const p = fakePipeline();
+    const r = createResolutionController(fakeCtx(fast(), 'ultra'), p);
+    expect(r.scale).toBe(1);
+    p.gpuMs = r.targetMs * 1.25; // impossible in steady state: the frames still hit vsync
+    feed(r, r.targetMs, 5);
+    expect(r.scale).toBeGreaterThanOrEqual(0.95);
+  });
 });
 
 /* ---------------- sky data formats ---------------- */

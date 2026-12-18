@@ -7,7 +7,8 @@
  *  - Raises ~2.5 % after ~1.5 s of comfortable frames. Under vsync a frame that hits the target says nothing about
  *    headroom, so a raise is a probe: if slow frames follow within ~1 s the scale goes back down and the wait
  *    before the next probe doubles (up to 24 s). With GPU timer queries (pipeline.gpuMs) the headroom is known and
- *    raises happen only when the predicted cost stays under 90 % of the target.
+ *    raises happen only when the predicted cost stays under 90 % of the target. A timer reading more than ~8 %
+ *    above the smoothed frame time is ignored (over-reads seen on ANGLE Metal).
  *  - Scale changes are quantised to 0.025 and rate-limited, so render targets are reallocated rarely.
  *  - A manual `settings.resolution` number is a fixed scale (0.5..1) and the controller stays out of the way.
  *  - reset() after a resize keeps roughly the same rendered pixel count when the native size changes
@@ -56,6 +57,7 @@ class Controller implements ResolutionController {
   private probing = false;
   private probeAge = 0;
   private nativePx = 0;
+  private frameEma = 0;
 
   constructor(private ctx: GameContext, private pipeline: TimedPipeline) {
     this.nativePx = this.currentNativePx();
@@ -101,8 +103,11 @@ class Controller implements ResolutionController {
     this.sinceChange += ms;
     if (this.probing) this.probeAge += ms;
 
+    this.frameEma = this.frameEma > 0 ? this.frameEma + (ms - this.frameEma) * 0.1 : ms;
     const gpu = this.pipeline.gpuMs;
-    const gpuValid = typeof gpu === 'number' && gpu > 0 && Number.isFinite(gpu);
+    // In steady state the GPU can't take longer than the frame interval; a timer that says it does (ANGLE Metal
+    // sometimes) is over-reading, so frame times decide.
+    const gpuValid = typeof gpu === 'number' && gpu > 0 && Number.isFinite(gpu) && gpu <= this.frameEma * 1.08;
     const load = gpuValid ? (gpu as number) / t : frameMs / t;
     const slow = heavy || frameMs > 1.2 * t || (gpuValid && load > 0.95);
     const comfortable = !slow && (gpuValid ? load < 0.8 : frameMs <= 1.08 * t);
