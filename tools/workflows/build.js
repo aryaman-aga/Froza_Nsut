@@ -12,6 +12,8 @@ export const meta = {
 //              engine: true,            // runtime (TypeScript) task of the other-cars plan
 //              resume: true,            // a previous builder started it: continue, don't restart
 //              notes: '...' }           // task-specific notes
+// args.stopOnFailure: true starts no new agent once any agent returns nothing (it died, e.g. on the account's
+// usage limit), so a usage-limit stop stays a stop instead of reviewers starting after the reset.
 // docs/handoff.md lists every task with its state and ready-made args.
 
 const MAIN = 'docs/superpowers/plans/2026-12-18-tarnwald.md'
@@ -87,10 +89,21 @@ Work for up to about ${Math.max(1, Math.round((t.hours || 4) / 2))} hours. Final
 
 const tasks = args.tasks
 log(`Building ${tasks.map((t) => 'Task ' + t.id + (t.resume || args.resume ? ' (resume)' : '')).join(', ')}`)
+let stopped = false
+function run(prompt, opts) {
+  if (stopped) return Promise.resolve(null)
+  return agent(prompt, opts).then((r) => {
+    if (r == null && args.stopOnFailure && !stopped) {
+      stopped = true
+      log(`${opts.label} returned nothing (usage limit or error): starting no more agents`)
+    }
+    return r
+  })
+}
 const results = await pipeline(
   tasks,
-  (t) => agent(buildPrompt(t), { label: `build T${t.id}`, phase: 'Build' }),
-  (report, t) => agent(reviewPrompt(t, report), { label: `review T${t.id}`, phase: 'Review' })
+  (t) => run(buildPrompt(t), { label: `build T${t.id}`, phase: 'Build' }),
+  (report, t) => run(reviewPrompt(t, report), { label: `review T${t.id}`, phase: 'Review' })
     .then((review) => ({ id: t.id, title: t.title, build: report, review })),
 )
 return results.filter(Boolean)
