@@ -29,9 +29,9 @@ describe('choosePreset', () => {
     expect(choosePreset(caps('ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)', 1.3, 3456, 2234))).toBe('low');
     expect(choosePreset(caps('ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)', 3, 1920, 1080))).toBe('high');
   });
-  it('Apple M2 as measured (19 Dec): medium at 1280×720, low at 1920×1080', () => {
+  it('Apple M2 as measured (19 Dec): low at 1280×720 and 1920×1080 (medium runs 48-50 fps at 720p)', () => {
     const m2 = 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)';
-    expect(choosePreset(caps(m2, 0.38, 1280, 720))).toBe('medium');
+    expect(choosePreset(caps(m2, 0.38, 1280, 720))).toBe('low');
     expect(choosePreset(caps(m2, 0.63, 1920, 1080))).toBe('low');
   });
   it('RTX 4080 score 3 at 2560×1440 → ultra', () => {
@@ -314,5 +314,25 @@ describe('pipeline and benchmark helpers', () => {
     expect(scoreFromTimes([ms, ms * 0.9, ms * 1.1, 1000, 0.1], 3456, 2234)).toBeCloseTo(1, 1);
     expect(scoreFromTimes([ms * 2, ms * 2, ms * 2], 3456, 2234)).toBeCloseTo(0.5, 5);
     expect(scoreFromTimes([], 100, 100)).toBe(1);
+  });
+});
+
+describe('uniform upload dedupe', () => {
+  it('skips equal array/matrix uploads per location, and a scalar write drops the cached value', async () => {
+    const { dedupeUniformUploads } = await import('../src/render/renderer');
+    const sent: string[] = [];
+    const log = (n: string) => (_l: unknown, ...a: unknown[]) => { sent.push(`${n} ${a.map((x) => (ArrayBuffer.isView(x) || Array.isArray(x) ? Array.from(x as ArrayLike<number>).join(',') : String(x))).join(' ')}`); };
+    const names = ['uniform1f', 'uniform2f', 'uniform3f', 'uniform4f', 'uniform1fv', 'uniform2fv', 'uniform3fv', 'uniform4fv', 'uniformMatrix3fv', 'uniformMatrix4fv'];
+    const gl = Object.fromEntries(names.map((n) => [n, log(n)])) as unknown as WebGL2RenderingContext;
+    dedupeUniformUploads(gl);
+    const a = {} as WebGLUniformLocation, b = {} as WebGLUniformLocation;
+    gl.uniform3fv(a, [1, 2, 3]);
+    gl.uniform3fv(a, new Float32Array([1, 2, 3])); // equal: skipped
+    gl.uniform3fv(b, [1, 2, 3]);                   // other location: sent
+    gl.uniform3f(a, 4, 5, 6);
+    gl.uniform3fv(a, [1, 2, 3]);                   // GL now holds 4,5,6: must be sent
+    gl.uniformMatrix4fv(a, false, new Float32Array(16));
+    gl.uniformMatrix4fv(a, false, new Float32Array(16)); // equal: skipped
+    expect(sent).toEqual(['uniform3fv 1,2,3', 'uniform3fv 1,2,3', 'uniform3f 4 5 6', 'uniform3fv 1,2,3', `uniformMatrix4fv false ${new Array(16).fill(0).join(',')}`]);
   });
 });
