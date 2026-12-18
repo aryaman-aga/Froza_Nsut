@@ -158,9 +158,8 @@ function checkWheels(lookup, want, fail, label, { spinMats = true, calipers = tr
   }
 }
 
-export async function checkDrivable(id) {
+export async function checkDrivable(id, file = join(ROOT, 'public', 'data', 'models', `${id}.glb.png`)) {
   const c = CARS[id];
-  const file = join(ROOT, 'public', 'data', 'models', `${id}.glb.png`);
   const fails = [], notes = [];
   const fail = (s) => fails.push(s);
   if (!existsSync(file)) return { ok: false, fails: [`${file} does not exist`], notes };
@@ -271,9 +270,8 @@ export async function checkDrivable(id) {
   return { ok: fails.length === 0, fails, notes };
 }
 
-export async function checkTraffic(id) {
+export async function checkTraffic(id, file = join(ROOT, 'public', 'data', 'models', `${id}_traffic.glb.png`)) {
   const c = CARS[id];
-  const file = join(ROOT, 'public', 'data', 'models', `${id}_traffic.glb.png`);
   const fails = [], notes = [];
   const fail = (s) => fails.push(s);
   if (!existsSync(file)) return { ok: false, fails: [`${file} does not exist`], notes };
