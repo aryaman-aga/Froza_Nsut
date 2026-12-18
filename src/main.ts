@@ -108,6 +108,7 @@ async function boot() {
   };
 
   const ui: UI & GameSystem = await attempt('ui', async () => (await import('./ui/ui')).createUI(ctx, deps), () => F.fallbackUI(ctx, deps));
+  document.getElementById('boot')?.remove(); // the static loading line in index.html; the UI's loading screen takes over
   const step = (p: number, s: string) => { ui.setLoading(p, s); events.emit('loading:progress', { loaded: p, total: 1, step: s }); };
   step(0.02, 'Checking your graphics');
 

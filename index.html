@@ -2,18 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tarnwald</title>
+  <meta name="claude:search" content="Tarnwald is an open-world driving game set in an invented alpine valley. You drive a sports car on lakeside roads, mountain-pass hairpins, forest gravel tracks and village streets, chase medal times on timed routes, hit speed traps and find viewpoints. It has detailed 3D scenery under golden-hour, midday or overcast light, with chase, hood and cockpit cameras, a rotating minimap, a speedometer and a full map. Also known as a racing game, driving simulator or car game." />
   <meta name="description" content="Tarnwald: an open-world alpine driving game in the browser." />
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d10; color: #f2f2f0; }
     #game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; touch-action: none; }
     #ui { position: fixed; inset: 0; pointer-events: none; }
+    #boot { position: fixed; inset: 0; display: grid; place-content: center; gap: 6px; text-align: center; font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #boot b { font-size: 40px; font-weight: 600; letter-spacing: 0; }
+    #boot span { opacity: 0.7; }
   </style>
 </head>
 <body>
   <canvas id="game" tabindex="0"></canvas>
   <div id="ui"></div>
+  <div id="boot"><b>Tarnwald</b><span>Loading the game…</span></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
