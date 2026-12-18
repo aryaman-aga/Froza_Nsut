@@ -85,7 +85,7 @@ def make_materials(paint=PAINT_GREY):
         ("HeadlightEmissive", (0.75, 0.76, 0.78), (1.0, 0.97, 0.92)),
         ("TaillightEmissive", (0.25, 0.004, 0.004), (1.0, 0.03, 0.02)),
         ("BrakeEmissive", (0.25, 0.004, 0.004), (1.0, 0.01, 0.01)),
-        ("ReverseEmissive", (0.70, 0.70, 0.70), (1.0, 1.0, 1.0)),
+        ("ReverseEmissive", (0.16, 0.16, 0.17), (1.0, 1.0, 1.0)),   # clear lens over a dark reflector when off
     ):
         m, nt, p = _principled(name)
         _set(p, base=base, metallic=0.0, roughness=0.25, emit=emit, emit_strength=1.0)

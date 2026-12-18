@@ -93,6 +93,14 @@ def set_paint(rgb):
     p.inputs["Base Color"].default_value = (*rgb, 1)
 
 
+def lamps_off(names):
+    for n in names:
+        m = bpy.data.materials.get(n)
+        if m:
+            p = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+            p.inputs["Emission Strength"].default_value = 0.0
+
+
 def render(view, size, samples, tag, floor=True):
     loc, tgt, lens = VIEWS[view]
     sc = bpy.context.scene
@@ -149,6 +157,7 @@ def main():
     setup_floor()
     if args.paint:
         set_paint(tuple(float(v) for v in args.paint.split(",")))
+    lamps_off(("ReverseEmissive", "BrakeEmissive"))   # previews show the cruising state: tail and head lamps on
     w, h = (int(v) for v in args.size.split("x"))
     for v in args.views.split(","):
         render(v, (w, h), args.samples, args.tag)

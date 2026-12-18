@@ -120,6 +120,9 @@ def merge_children(parents, keep=()):
             continue
         ob = join(kids, f"{pn}Mesh")
         ob.data.name = f"{pn}Mesh"
+        if ob.data.uv_layers:                       # join can leave no UV layer flagged for rendering
+            ob.data.uv_layers.active = ob.data.uv_layers[0]
+            ob.data.uv_layers[0].active_render = True
         log(f"merged {len(kids)} meshes under {pn} into {ob.name} ({len(ob.data.materials)} materials)")
 
 

@@ -136,6 +136,30 @@ def conform(name, parts, M, S, front, cx, cy, lift=0.0004):
     return obs
 
 
+def build_plate(M, S, parent, cy=0.555, w=0.520, h=0.110):
+    """Rear registration plate on a black holder that fills the gap to the curved tail panel."""
+    zc = S.z_at(0.0, cy, False)
+    zs = [S.z_at(x, y, False) for x in (-w / 2 - 0.01, w / 2 + 0.01) for y in (cy - h / 2 - 0.01, cy + h / 2 + 0.01)]
+    z_face = min(zc, *[z for z in zs if z is not None]) - 0.006          # plate face, just proud of the panel
+    # Plate: flat, faces -z (backwards); u runs to the viewer's right (-x).
+    V = [(w / 2, cy - h / 2, z_face), (-w / 2, cy - h / 2, z_face), (-w / 2, cy + h / 2, z_face), (w / 2, cy + h / 2, z_face)]
+    me = mesh_from_arrays("Plate", np.array(V), [(0, 1, 2, 3)], uvs=[(0, 0), (1, 0), (1, 1), (0, 1)], smooth=False)
+    plate = new_object("Plate", me, materials=[M["Plate"]])
+    # Holder: a shallow box from the plate back into the body.
+    hw, hh = w / 2 + 0.008, h / 2 + 0.008
+    outline = [(hw, cy - hh), (-hw, cy - hh), (-hw, cy + hh), (hw, cy + hh)]
+    Vh, Fh = prism2d(outline, (zc + 0.04) - (z_face + 0.001), z_face + 0.001)
+    holder = new_object("PlateHolder", mesh_from_arrays("PlateHolder", Vh, Fh, smooth=False), materials=[M["Trim_Black"]])
+    bm = bmesh.new()
+    bm.from_mesh(holder.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(holder.data)
+    bm.free()
+    for o in (plate, holder):
+        parent_keep(o, parent)
+    return [plate, holder]
+
+
 def build_badges(M, log=print):
     S = Surface()
     trim = bpy.data.objects.get("Trim") or empty_at("Trim", gv(0, 0, 0))
@@ -158,5 +182,7 @@ def build_badges(M, log=print):
             ob.matrix_world = sw.matrix_world.copy()
             parent_keep(ob, sw)
             n_hub += 1
+    if "Plate" in M:
+        obs += build_plate(M, S, trim)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs)
     log(f"badges: {len(obs)} body parts ({tris} triangles), {n_hub} hub parts")

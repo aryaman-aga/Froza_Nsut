@@ -35,7 +35,7 @@ FONT_URLS = {
     "BarlowSemiCondensed-SemiBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowsemicondensed/BarlowSemiCondensed-SemiBold.ttf",
     "Barlow-OFL.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowsemicondensed/OFL.txt",
 }
-VERSION = "t6"
+VERSION = "t8"
 
 LEATHER_TILE = 0.12      # metres per UV unit (interior.py uses the same numbers)
 ALCANTARA_TILE = 0.24
@@ -216,6 +216,27 @@ def disc_maps(size=1024):
 
 
 # ----------------------------------------------------------------------------------------------
+# Registration plate (520 x 110 mm, invented valley format: blue band "TW", district "VH")
+# ----------------------------------------------------------------------------------------------
+
+PLATE_TEXT = "VH \u00b7 RG 512"
+
+
+def plate_albedo(w=1024, h=216):
+    ss = 2
+    img = Image.new("RGB", (w * ss, h * ss), (232, 232, 226))
+    d = ImageDraw.Draw(img)
+    W, H = w * ss, h * ss
+    d.rounded_rectangle([6, 6, W - 7, H - 7], radius=22, outline=(20, 20, 22), width=8)
+    d.rounded_rectangle([14, 14, 14 + int(W * 0.085), H - 15], radius=14, fill=(24, 52, 140))
+    f_band = ImageFont.truetype(str(font_path()), int(H * 0.26))
+    d.text((14 + W * 0.0425, H * 0.70), "TW", font=f_band, fill=(235, 235, 235), anchor="mm")
+    f = ImageFont.truetype(str(font_path()), int(H * 0.78))
+    d.text((W * 0.545, H * 0.53), PLATE_TEXT, font=f, fill=(18, 18, 20), anchor="mm")
+    return img.resize((w, h), Image.LANCZOS)
+
+
+# ----------------------------------------------------------------------------------------------
 # Gauge fallback
 # ----------------------------------------------------------------------------------------------
 
@@ -254,11 +275,17 @@ def apply_textures(M, log=print):
         "gauge": _save("gauge_emit", gauge_fallback),
         "disc_alb": _save("disc_alb", lambda: disc_maps()[0]),
         "disc_nor": _save("disc_nor", lambda: disc_maps()[1]),
+        "plate": _save("plate_alb", plate_albedo),
     }
     mats.attach_maps(M["Rubber"], normal=paths["rubber"], normal_strength=1.0)
     mats.attach_maps(M["Interior_Leather"], normal=paths["leather"], normal_strength=0.35)
     mats.attach_maps(M["Interior_Alcantara"], normal=paths["alcantara"], normal_strength=1.0)
     mats.attach_maps(M["GaugeScreen"], emissive=paths["gauge"])
     mats.attach_maps(M["Disc"], albedo=paths["disc_alb"], normal=paths["disc_nor"])
+    # Extra material (not in the contract list): the rear registration plate (badge.build_plate).
+    m, nt, p = mats._principled("Plate")
+    mats._set(p, base=(0.8, 0.8, 0.8), metallic=0.0, roughness=0.35)
+    mats.attach_maps(m, albedo=paths["plate"])
+    M["Plate"] = m
     log("textures: " + ", ".join(p.name for p in paths.values()))
     return paths
