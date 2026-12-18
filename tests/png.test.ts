@@ -30,7 +30,7 @@ open(d + '/c.raw', 'wb').write(payload)
     const h = await decodePng(readFileSync(join(dir, 'h16.png')));
     expect(h.bitDepth).toBe(16);
     expect(h.width).toBe(80);
-    expect(Array.from(h.data as Uint16Array)).toEqual(Array.from(new Uint16Array(readFileSync(join(dir, 'h16.raw')).buffer.slice(0))));
+    expect(Array.from(h.data as Uint16Array)).toEqual(Array.from(new Uint16Array(Uint8Array.from(readFileSync(join(dir, 'h16.raw'))).buffer)));
     const r = await decodePng(readFileSync(join(dir, 'rgba.png')));
     expect(r.channels).toBe(4);
     expect(Buffer.from(r.data as Uint8Array).equals(readFileSync(join(dir, 'rgba.raw')))).toBe(true);
