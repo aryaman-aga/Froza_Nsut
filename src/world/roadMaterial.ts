@@ -107,11 +107,14 @@ RoadSurf roadSurface() {
   vec2 uv = vec2(u, v) * uRoadTiles.x;
   vec2 gx = dFdx(uv), gy = dFdy(uv);
 #ifdef ROAD_ANTITILE
-  float l = nz.g * 6.0 + v * 0.004;
+  // Offset index varies at about one feature per tile (Quilez, "texture repetition" #3): an index that changed
+  // only every ~90 m left the asphalt's stains in a visible grid over whole stretches of road.
+  float l = textureGrad(tRoadNoise, uv * (1.0 / 8.5) + 0.21, gx * (1.0 / 8.5), gy * (1.0 / 8.5)).r * 8.0;
   float ia = floor(l), f = l - ia;
   vec2 oA = sin(vec2(3.0, 7.0) * ia), oB = sin(vec2(3.0, 7.0) * (ia + 1.0));
-  float m = smoothstep(0.3, 0.7, f);
-  vec4 alb = mix(textureGrad(tRoadAlbedo, uv + oA, gx, gy), textureGrad(tRoadAlbedo, uv + oB, gx, gy), m);
+  vec4 albA = textureGrad(tRoadAlbedo, uv + oA, gx, gy), albB = textureGrad(tRoadAlbedo, uv + oB, gx, gy);
+  float m = smoothstep(0.2, 0.8, f - 0.1 * dot(albA.rgb - albB.rgb, vec3(1.0)));
+  vec4 alb = mix(albA, albB, m);
   vec3 tn = mix(textureGrad(tRoadNormal, uv + oA, gx, gy).xyz, textureGrad(tRoadNormal, uv + oB, gx, gy).xyz, m) * 2.0 - 1.0;
   vec3 arm = mix(textureGrad(tRoadArm, uv + oA, gx, gy).xyz, textureGrad(tRoadArm, uv + oB, gx, gy).xyz, m);
 #else
@@ -125,9 +128,19 @@ RoadSurf roadSurface() {
 
   // Large-scale tone variation and repair patches (paved roads).
   albedo *= 0.9 + 0.2 * nz.r;
-  float patchN = texture(tRoadNoise, vec2(v * 0.031 + 0.5, u * 0.11)).a;
-  float patchM = paved * (1.0 - smoothstep(0.13, 0.16, patchN)) * step(au, hw);
-  albedo = mix(albedo, albedo * 0.72, patchM);
+  // Repair patches: occasional rectangles of newer asphalt over one lane (or the full width), a few metres long.
+  // (A cellular-noise threshold here gave a regular lattice of dark ovals.)
+  float pc = floor(v / 23.0);
+  vec4 ph = fract(sin(vec4(pc * 12.9898, pc * 78.233, pc * 37.719, pc * 4.581)) * 43758.5453);
+  float pv0 = pc * 23.0 + ph.y * 12.0, pv1 = pv0 + 2.5 + ph.z * 8.0;
+  float pu0 = ph.w < 0.75 ? 0.15 : -hw, pu1 = hw - 0.35;
+  float pside = ph.w < 0.4 ? -1.0 : 1.0;
+  float pu = ph.w < 0.75 ? u * pside : u;
+  float pfu = max(fwidth(u), 0.01), pfv = max(fwidth(v), 0.01);
+  float patchM = paved * step(ph.x, 0.16)
+    * smoothstep(pv0 - pfv, pv0 + pfv, v) * (1.0 - smoothstep(pv1 - pfv, pv1 + pfv, v))
+    * smoothstep(pu0 - pfu, pu0 + pfu, pu) * (1.0 - smoothstep(pu1 - pfu, pu1 + pfu, pu));
+  albedo = mix(albedo, albedo * 0.78, patchM);
   rough = mix(rough, rough * 0.9, patchM);
 
   // Tyre tracks: two polished, slightly darker bands per lane (paved); compacted ruts on unpaved roads.
