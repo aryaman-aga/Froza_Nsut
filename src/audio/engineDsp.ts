@@ -162,7 +162,8 @@ export class EngineDsp {
     const lossH = onePoleHz(3200, sr), lossP = onePoleHz(1700, sr);
     const raspHpC = onePoleHz(900, sr);
     const crLpC = onePoleHz(4200, sr);
-    const loud = 0.32 + 0.68 * Math.min(1.2, rpmN);
+    // exterior level rises ~9-10 dB from 2000 rpm to the redline at full load (pulse energy alone stays flat)
+    const loud = 0.25 + Math.pow(Math.min(1.15, rpmN), 1.5);
     const whineInc = ((rpm / 60) * P.whineOrder) / sr;
     const hr0 = P.headerReflect, pr0 = P.pipeReflect, xp = P.xpipe;
     const outGain = P.gain;
@@ -294,7 +295,7 @@ export class EngineDsp {
       const tickS = this.tickHp.tick(noise.next() * tk) * 0.05;
       this.whinePhase += whineInc;
       if (this.whinePhase >= 1) this.whinePhase -= Math.floor(this.whinePhase);
-      const whine = running ? Math.sin(2 * Math.PI * this.whinePhase) * (0.004 + 0.006 * over) * rpmN * P.whine : 0;
+      const whine = running ? Math.sin(2 * Math.PI * this.whinePhase) * (0.003 + 0.002 * over) * rpmN * P.whine * (0.8 + 0.4 * tk) : 0;
 
       outL[i] = (outLeft * 0.78 + outRight * 0.22) * outGain;
       outR[i] = (outRight * 0.78 + outLeft * 0.22) * outGain;

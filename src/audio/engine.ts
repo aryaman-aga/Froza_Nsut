@@ -5,6 +5,7 @@
 import type { VehicleState } from '../core/contracts';
 import { clamp, smoothstep } from '../core/math';
 import { defaultEngineParams, type EngineDspParams } from './engineDsp';
+import type { EngineProfile } from './engineProfiles';
 
 /** Ravelle GT engine (plan Task 10 numbers): 4.0 l-class cross-plane V8. */
 export const ENGINE = { cylinders: 8, idleRpm: 850, redline: 7400 } as const;
@@ -105,3 +106,127 @@ export class EngineControl {
     this.cutTimer = this.blipTimer = this.crackle = this.recentThrottle = this.limiterHold = 0;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Web Audio voice                                                      */
+/* ------------------------------------------------------------------ */
+
+type P = { p: AudioParam; v: number };
+const param = (p: AudioParam): P => ({ p, v: p.value });
+function set(x: P, v: number, t: number, tc: number): void {
+  if (Math.abs(v - x.v) < 1e-4) return;
+  x.v = v;
+  if (tc <= 0) x.p.setValueAtTime(v, t);
+  else x.p.setTargetAtTime(v, t, tc);
+}
+
+/** How much of each engine source reaches the listener (camera position around/inside the car). */
+export interface EnginePerspective { exhaust: number; intake: number; mech: number }
+
+/**
+ * The engine voice: the "tarnwald-engine" AudioWorklet when it loaded, otherwise a native-node fallback
+ * (a PeriodicWave of the engine orders through a muffler filter, with noise rasp): poorer, but never silent.
+ */
+export class EngineVoice {
+  readonly mode: 'worklet' | 'fallback';
+  private readonly node: AudioWorkletNode | null = null;
+  private readonly wp: P[] = [];
+  private readonly exG: P;
+  private readonly inG: P;
+  private readonly meG: P;
+  // fallback
+  private fbOsc: OscillatorNode | null = null;
+  private fbFreq: P | null = null;
+  private fbGain: P | null = null;
+  private fbRasp: P | null = null;
+  private fbIntake: P | null = null;
+  private fbCyl = 8;
+
+  constructor(private readonly ac: BaseAudioContext, out: AudioNode, worklet: boolean, profile: EngineProfile, rasp: AudioBuffer) {
+    const ex = ac.createGain(), inn = ac.createGain(), me = ac.createGain();
+    ex.connect(out); inn.connect(out); me.connect(out);
+    this.exG = param(ex.gain); this.inG = param(inn.gain); this.meG = param(me.gain);
+    let mode: 'worklet' | 'fallback' = 'fallback';
+    if (worklet) {
+      try {
+        const node = new AudioWorkletNode(ac, 'tarnwald-engine', { numberOfInputs: 0, numberOfOutputs: 3, outputChannelCount: [2, 1, 1] });
+        node.connect(ex, 0); node.connect(inn, 1); node.connect(me, 2);
+        node.port.postMessage({ profile: profile.id });
+        for (const name of ENGINE_PARAM_NAMES) this.wp.push(param(node.parameters.get(name)!));
+        this.node = node;
+        mode = 'worklet';
+      } catch (e) {
+        console.warn('[audio] engine worklet node failed; using the fallback engine', e);
+      }
+    }
+    if (mode === 'fallback') this.buildFallback(profile, ex, inn, rasp);
+    this.mode = mode;
+  }
+
+  private buildFallback(profile: EngineProfile, ex: AudioNode, inn: AudioNode, rasp: AudioBuffer): void {
+    const ac = this.ac;
+    this.fbCyl = profile.cylinders;
+    const N = 64, real = new Float32Array(N + 1), imag = new Float32Array(N + 1);
+    let seed = 12345;
+    for (let k = 1; k <= N; k++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const firing = k % profile.cylinders === 0;
+      const a = firing ? 1 / Math.pow(k / profile.cylinders, 0.85) : 0.14 / (1 + k / 14);
+      const ph = (seed / 4294967296) * 2 * Math.PI;
+      real[k] = a * Math.cos(ph); imag[k] = a * Math.sin(ph);
+    }
+    const osc = ac.createOscillator();
+    osc.setPeriodicWave(ac.createPeriodicWave(real, imag, { disableNormalization: false }));
+    osc.frequency.value = profile.idleRpm / 120;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = profile.mufflerHz[0]; lp.Q.value = profile.mufflerQ;
+    const boom = ac.createBiquadFilter(); boom.type = 'peaking'; boom.frequency.value = profile.boomHz; boom.Q.value = 1.4; boom.gain.value = profile.boomDb;
+    const g = ac.createGain(); g.gain.value = 0.1;
+    osc.connect(lp); lp.connect(boom); boom.connect(g); g.connect(ex);
+    const n = ac.createBufferSource(); n.buffer = rasp; n.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.7;
+    const rg = ac.createGain(); rg.gain.value = 0;
+    n.connect(bp); bp.connect(rg); rg.connect(ex);
+    const ib = ac.createBiquadFilter(); ib.type = 'bandpass'; ib.frequency.value = profile.airboxHz; ib.Q.value = 1.6;
+    const ig = ac.createGain(); ig.gain.value = 0;
+    osc.connect(ib); ib.connect(ig); ig.connect(inn);
+    osc.start(); n.start();
+    this.fbOsc = osc;
+    this.fbFreq = param(osc.frequency); this.fbGain = param(g.gain); this.fbRasp = param(rg.gain); this.fbIntake = param(ig.gain);
+  }
+
+  /** Swap the engine profile (garage car change). The fallback keeps its waveform. */
+  setProfile(profile: EngineProfile): void {
+    this.node?.port.postMessage({ profile: profile.id });
+  }
+
+  update(p: EngineDspParams, persp: EnginePerspective, redline: number): void {
+    const t = this.ac.currentTime;
+    set(this.exG, persp.exhaust, t, 0.05);
+    set(this.inG, persp.intake, t, 0.05);
+    set(this.meG, persp.mech, t, 0.05);
+    if (this.node) {
+      const w = this.wp;
+      set(w[0], p.rpm, t, 0.012);
+      set(w[1], p.load, t, 0.03);
+      set(w[2], p.overrun, t, 0.05);
+      set(w[3], p.cut, t, 0);
+      set(w[4], p.limiter, t, 0);
+      set(w[5], p.crackle, t, 0.05);
+      set(w[6], p.throttle, t, 0.03);
+      set(w[7], p.pitch, t, 0.05);
+    } else if (this.fbFreq) {
+      const rpmN = p.rpm / redline;
+      set(this.fbFreq, Math.max(1, p.rpm * p.pitch / 120), t, 0.012);
+      set(this.fbGain!, p.rpm > 250 ? (0.05 + 0.25 * p.load) * (0.4 + rpmN) * (1 - 0.9 * p.cut) : 0, t, 0.03);
+      set(this.fbRasp!, p.rpm > 250 ? 0.05 * p.load * rpmN : 0, t, 0.03);
+      set(this.fbIntake!, p.rpm > 250 ? 0.15 * p.throttle * (0.3 + rpmN) : 0, t, 0.03);
+    }
+  }
+
+  dispose(): void {
+    try { this.node?.port.postMessage('stop'); this.node?.disconnect(); } catch { /* closed */ }
+    try { this.fbOsc?.stop(); } catch { /* not started */ }
+  }
+}
+
+const ENGINE_PARAM_NAMES = ['rpm', 'load', 'overrun', 'cut', 'limiter', 'crackle', 'throttle', 'pitch'] as const;

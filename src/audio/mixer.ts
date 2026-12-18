@@ -107,13 +107,16 @@ export class Mixer {
     const masterIn = g();
     pan.connect(masterIn); inter.connect(masterIn); ambLp.connect(masterIn); ui.connect(masterIn);
     const master = g(1);
+    // +12 dB trim: sources are built with headroom (engine redline peaks ~0.2); the compressor's automatic
+    // make-up (~+7 dB) lifts quiet passages, the limiter and the clipper catch the loudest crashes.
+    const trim = g(4);
     const glue = ac.createDynamicsCompressor();
-    glue.threshold.value = -16; glue.knee.value = 10; glue.ratio.value = 3; glue.attack.value = 0.008; glue.release.value = 0.25;
+    glue.threshold.value = -20; glue.knee.value = 12; glue.ratio.value = 2.5; glue.attack.value = 0.01; glue.release.value = 0.3;
     const limiter = ac.createDynamicsCompressor();
     limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.0015; limiter.release.value = 0.12;
     const pre = g(0.5);
     const clip = ac.createWaveShaper(); clip.curve = softClipCurve(); clip.oversample = '2x';
-    masterIn.connect(master); master.connect(glue); glue.connect(limiter); limiter.connect(pre); pre.connect(clip);
+    masterIn.connect(master); master.connect(trim); trim.connect(glue); glue.connect(limiter); limiter.connect(pre); pre.connect(clip);
     clip.connect(destination);
     this.analyser = ac.createAnalyser(); this.analyser.fftSize = 2048;
     clip.connect(this.analyser);

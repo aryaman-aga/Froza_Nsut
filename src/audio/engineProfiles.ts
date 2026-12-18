@@ -58,10 +58,10 @@ export const RAVELLE_V8: EngineProfile = {
   cylGain: [1.0, 0.94, 1.05, 0.97, 1.03, 0.95, 1.06, 0.98],
   idleRpm: 850, redline: 7400,
   headerLen: [0.82, 0.97], pipeLen: [2.35, 2.75], headerReflect: -0.32, pipeReflect: -0.46, xpipe: 0.28,
-  mufflerHz: [780, 720], mufflerQ: 1.05, boomHz: 95, boomDb: 5, tailHz: 48,
-  pulseAttack: 1.2, pulseDecay: 5.0, rasp: 1, drive: 2.2, jitter: 0.11,
+  mufflerHz: [1100, 1000], mufflerQ: 1.0, boomHz: 95, boomDb: 5, tailHz: 48,
+  pulseAttack: 1.2, pulseDecay: 5.0, rasp: 1.15, drive: 2.2, jitter: 0.11,
   airboxHz: 165, runnerHz: 540, intakeGain: 1, hissHz: 1900, hissGain: 0.9,
-  tick: 1, whineOrder: 26, whine: 1, turbo: null, gain: 0.16,
+  tick: 1, whineOrder: 26, whine: 1, turbo: null, gain: 0.14,
 };
 
 /** Pica Sprint: 2.0 l turbo inline-4 hot hatch; one manifold (4-2-1), smoothed by the turbine. */
@@ -72,7 +72,7 @@ export const PICA_I4T: EngineProfile = {
   mufflerHz: [640, 640], mufflerQ: 0.95, boomHz: 112, boomDb: 4, tailHz: 60,
   pulseAttack: 2.2, pulseDecay: 7.0, rasp: 0.55, drive: 1.6, jitter: 0.07,
   airboxHz: 210, runnerHz: 620, intakeGain: 0.8, hissHz: 2600, hissGain: 1.1,
-  tick: 0.8, whineOrder: 24, whine: 0.8, turbo: { whistleHz: 7200, gain: 0.010, blowOff: 0.6 }, gain: 0.25,
+  tick: 0.8, whineOrder: 24, whine: 0.8, turbo: { whistleHz: 7200, gain: 0.010, blowOff: 0.6 }, gain: 0.2,
 };
 
 /** Varne Touring: 2.5 l turbo inline-5 estate; the 144° firing gives its warble. */
@@ -105,7 +105,7 @@ export const ALCINA_I4: EngineProfile = {
   mufflerHz: [1350, 1350], mufflerQ: 1.25, boomHz: 120, boomDb: 3, tailHz: 70,
   pulseAttack: 1.0, pulseDecay: 4.2, rasp: 1.2, drive: 2.6, jitter: 0.14,
   airboxHz: 260, runnerHz: 780, intakeGain: 1.8, hissHz: 1500, hissGain: 1.3,
-  tick: 1.8, whineOrder: 30, whine: 1.4, turbo: null, gain: 0.28,
+  tick: 1.8, whineOrder: 30, whine: 1.4, turbo: null, gain: 0.2,
 };
 
 export const ENGINE_PROFILES: Readonly<Record<string, EngineProfile>> = {
