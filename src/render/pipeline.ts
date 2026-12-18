@@ -296,7 +296,7 @@ class Pipeline implements RenderPipeline {
     const v = c.mode === 'drive' ? c.vehicle.speed : 0;
     const target = Math.min(1, Math.max(0, (v - SPEED_BLUR_START) / (SPEED_BLUR_FULL - SPEED_BLUR_START)));
     this.blur += (target - this.blur) * Math.min(1, dt / 250);
-    (this.grade.u('uBlur').value as Vector3).x = this.blur < 0.01 ? 0 : this.blur * 0.35;
+    (this.grade.u('uBlur').value as Vector3).x = this.blur < 0.01 ? 0 : this.blur * 0.25;
     const grain = this.grade.u('uGrain').value as Float32Array;
     grain[1] = (grain[1] + 0.618034) % 1;
 
