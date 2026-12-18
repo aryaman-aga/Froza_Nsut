@@ -87,4 +87,13 @@ export function dedupeUniformUploads(gl: WebGL2RenderingContext): void {
       orig(loc, t, v, ...rest);
     };
   }
+  // three sets one location with uniform3f (Vector3/Color value) or uniform3fv (array value): a scalar-form write
+  // must drop the cached array, or a later equal array write would be skipped while GL holds the scalar value.
+  for (const name of ['uniform1f', 'uniform2f', 'uniform3f', 'uniform4f']) {
+    const orig = g[name].bind(gl);
+    g[name] = (loc: unknown, ...rest: unknown[]) => {
+      if (loc) cache.delete(loc as WebGLUniformLocation);
+      orig(loc, ...rest);
+    };
+  }
 }
