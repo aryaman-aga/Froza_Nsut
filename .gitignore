@@ -5,3 +5,4 @@ assets-src/cache/
 *.log
 .DS_Store
 tools/**/__pycache__/
+tools/test/out/
