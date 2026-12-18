@@ -77,6 +77,9 @@ async function loadSet(ctx: GameContext, kind: string): Promise<RoadTextureSet> 
 
 interface ChunkMesh { mesh: Mesh; center: Vector3; radius: number }
 
+/** Merge cell size (m) for road chunks. */
+const CELL = 1000;
+
 /** Reorder a chunk's triangles: lane/shoulder strips first (group 0), skirt strips after (group 1). */
 function splitStrips(indices: Uint32Array): { index: Uint32Array; roadCount: number } {
   const strips = COLUMNS - 1;
@@ -123,37 +126,68 @@ export async function createRoads(ctx: GameContext): Promise<GameSystem> {
   group.name = 'roads';
   const chunks: ChunkMesh[] = [];
   let triangles = 0;
+  // Draw calls: every ~200 m ribbon chunk as its own mesh cost ~2 draws each (lanes + verge), ~490 per frame
+  // with the water reflection. Chunks are merged per (kind, 1 km cell) instead; culling stays per cell.
+  type Part = { c: ReturnType<typeof buildRoadChunks>[number]; road: RoadData; index: Uint32Array; roadCount: number };
+  const cells = new Map<string, Part[]>();
   roads.forEach((road, ri) => {
-    const style = STYLE[road.markings] ?? 0;
-    const paved = PAVED[road.kind] ?? 1;
     for (const c of buildRoadChunks(road, infos[ri])) {
-      const g = new BufferGeometry();
-      const vc = c.positions.length / 3;
-      const b = new Float32Array(vc * 4);
-      for (let v = 0; v < vc; v++) { b[v * 4] = road.width / 2; b[v * 4 + 1] = road.shoulder; b[v * 4 + 2] = style; b[v * 4 + 3] = paved; }
-      g.setAttribute('position', new BufferAttribute(c.positions, 3));
-      g.setAttribute('normal', new BufferAttribute(c.normals, 3));
-      g.setAttribute('aForward', new BufferAttribute(c.forward, 3));
-      g.setAttribute('aRoad', new BufferAttribute(c.road, 4));
-      g.setAttribute('aRoadB', new BufferAttribute(b, 4));
+      const key = `${road.kind}:${Math.floor(c.center[0] / CELL)}:${Math.floor(c.center[2] / CELL)}`;
       const { index, roadCount } = splitStrips(c.indices);
-      g.setIndex(new BufferAttribute(index, 1));
-      g.addGroup(0, roadCount, 0);
-      g.addGroup(roadCount, index.length - roadCount, 1);
-      const center = new Vector3(...c.center);
-      g.boundingSphere = new Sphere(center.clone(), c.radius);
-      const m = mats.get(road.kind)!;
-      const mesh = new Mesh(g, [m.road, m.verge]);
-      mesh.name = `road-${road.id}-${c.firstSample}`;
-      mesh.receiveShadow = true;
-      mesh.castShadow = false;
-      mesh.renderOrder = 5; // before the terrain (early-z rejects the ground under the road)
-      mesh.matrixAutoUpdate = false;
-      group.add(mesh);
-      chunks.push({ mesh, center, radius: c.radius });
-      triangles += index.length / 3;
+      let list = cells.get(key);
+      if (!list) cells.set(key, (list = []));
+      list.push({ c, road, index, roadCount });
     }
   });
+  for (const [key, parts] of cells) {
+    let vc = 0, ic = 0;
+    for (const p of parts) { vc += p.c.positions.length / 3; ic += p.index.length; }
+    const pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), fwd = new Float32Array(vc * 3);
+    const rd = new Float32Array(vc * 4), rb = new Float32Array(vc * 4);
+    const index = new Uint32Array(ic);
+    let v0 = 0, ri = 0, si = 0;
+    for (const p of parts) si += p.roadCount; // verge triangles go after all lane triangles
+    const box = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
+    for (const { c, road, index: idx, roadCount } of parts) {
+      const n = c.positions.length / 3;
+      pos.set(c.positions, v0 * 3); nor.set(c.normals, v0 * 3); fwd.set(c.forward, v0 * 3); rd.set(c.road, v0 * 4);
+      const style = STYLE[road.markings] ?? 0, paved = PAVED[road.kind] ?? 1;
+      for (let v = v0; v < v0 + n; v++) { rb[v * 4] = road.width / 2; rb[v * 4 + 1] = road.shoulder; rb[v * 4 + 2] = style; rb[v * 4 + 3] = paved; }
+      for (let i = 0; i < idx.length; i++) {
+        if (i < roadCount) index[ri++] = idx[i] + v0; else index[si++] = idx[i] + v0;
+      }
+      for (let k = 0; k < 3; k++) {
+        box.min[k] = Math.min(box.min[k], c.center[k] - c.radius);
+        box.max[k] = Math.max(box.max[k], c.center[k] + c.radius);
+      }
+      v0 += n;
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pos, 3));
+    g.setAttribute('normal', new BufferAttribute(nor, 3));
+    g.setAttribute('aForward', new BufferAttribute(fwd, 3));
+    g.setAttribute('aRoad', new BufferAttribute(rd, 4));
+    g.setAttribute('aRoadB', new BufferAttribute(rb, 4));
+    g.setIndex(new BufferAttribute(index, 1));
+    g.addGroup(0, ri, 0);
+    g.addGroup(ri, ic - ri, 1);
+    // Bounding sphere around the parts' spheres (conservative).
+    const center = new Vector3((box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, (box.min[2] + box.max[2]) / 2);
+    let radius = 0;
+    for (const { c } of parts) radius = Math.max(radius, center.distanceTo(new Vector3(...c.center)) + c.radius);
+    g.boundingSphere = new Sphere(center.clone(), radius);
+    const kind = key.slice(0, key.indexOf(':'));
+    const m = mats.get(kind)!;
+    const mesh = new Mesh(g, [m.road, m.verge]);
+    mesh.name = `roads-${key}`;
+    mesh.receiveShadow = true;
+    mesh.castShadow = false;
+    mesh.renderOrder = 5; // before the terrain (early-z rejects the ground under the road)
+    mesh.matrixAutoUpdate = false;
+    group.add(mesh);
+    chunks.push({ mesh, center, radius });
+    triangles += ic / 3;
+  }
   group.matrixAutoUpdate = false;
   ctx.scene.add(group);
 
