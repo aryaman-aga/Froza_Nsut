@@ -251,6 +251,14 @@ TerrainSurface terrainSurface(vec3 wp) {
     jit[0] = nC.x + nD.y * 0.5; jit[1] = nC.y + nD.x * 0.5; jit[2] = nE.x + nD.x * 0.5; jit[3] = nE.y - nD.y * 0.5;
     jit[4] = -nC.x + nD.x * 0.5; jit[5] = -nC.y - nD.y * 0.5; jit[6] = -nE.x + nD.y * 0.5; jit[7] = -nE.y - nD.x * 0.5;
     for (int i = 0; i < 8; i++) w[i] = max(w[i] + jit[i] * w[i] * (1.0 - w[i]) * 2.4, 0.0);
+    // Soil, grass and snow don't hold on faces steeper than ~45°: hand their weight to rock there (which is
+    // triplanar-mapped; any other layer would be stretched down the slope by the top projection).
+    float rockify = 1.0 - smoothstep(0.6, 0.76, N.y + nC.x * 0.12 + nD.y * 0.05);
+    if (rockify > 0.0) {
+      float moved = 0.0;
+      for (int i = 0; i < 8; i++) if (i != 2) { float m = w[i] * rockify; w[i] -= m; moved += m; }
+      w[2] += moved;
+    }
   }
 #endif
 
@@ -295,7 +303,8 @@ TerrainSurface terrainSurface(vec3 wp) {
 #endif
 
   // Triplanar weights for rock on steep slopes (derivatives taken outside any branch).
-  vec3 triW = pow(abs(N), vec3(4.0));
+  // Narrow blend zones: three stretched projections mixed together read as brushed/smeared rock.
+  vec3 triW = pow(max(abs(N) - 0.3, 0.0), vec3(3.0));
   triW /= (triW.x + triW.y + triW.z);
   float steep = 1.0 - smoothstep(0.68, 0.82, N.y);
   vec3 dPx = dFdx(wp), dPy = dFdy(wp);
