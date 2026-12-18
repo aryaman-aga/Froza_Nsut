@@ -19,7 +19,7 @@
 //   --strict                  exit 1 on console errors or fallback failures too
 // Env: SMOKE_URL=http://127.0.0.1:4173 to test an existing server (e.g. `npm run preview` of the build).
 import { createServer as createNetServer } from 'node:net';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -78,6 +78,20 @@ let code = 0;
 try {
   browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  // A build loads its libraries from jsDelivr (vite.config.ts). This sandbox cannot reach the CDN, so serve the same
+  // files from node_modules, and only when the requested version is the installed one.
+  await page.route('https://cdn.jsdelivr.net/npm/**', async (route) => {
+    const m = /^https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^@/]+)@([^/]+)\/(.+)$/.exec(route.request().url());
+    try {
+      const dir = join(ROOT, 'node_modules', m[1]);
+      const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+      if (pkg.version !== m[2] || m[3].includes('..')) throw new Error(`not installed: ${m[1]}@${m[2]}`);
+      await route.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: readFileSync(join(dir, m[3])) });
+    } catch (e) {
+      summary.consoleErrors.push(`cdn: ${route.request().url()} ${e.message}`);
+      await route.fulfill({ status: 404, body: '' });
+    }
+  });
   page.on('console', (m) => {
     if (m.type() === 'error') summary.consoleErrors.push(m.text().slice(0, 600));
     else if (m.type() === 'warning') summary.warnings++;
