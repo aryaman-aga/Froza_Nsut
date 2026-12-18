@@ -62,6 +62,9 @@ class Surf:
         return (p[1] if p is not None else None), n
 
 
+
+DIFF_TOP = 0.34   # top of the rear diffuser recess (m above ground)
+
 def _mirror_pts(pts):
     return [(-a, b) for a, b in pts][::-1]
 
@@ -176,9 +179,11 @@ def cut_details(body, refs, M, log=print):
     # Rear: tail-light bar recess, diffuser recess, exhaust ports.
     for ob in taillight_cutters(S):
         add(ob, "Trim_Black")
-    zr, _ = S.z_rear(0.0, 0.22)
-    diff = [(-0.66, 0.10), (0.66, 0.10), (0.66, 0.255), (0.60, 0.285), (-0.60, 0.285), (-0.66, 0.255)]
-    add(prism("cut_diffuser", chaikin(diff, iters=2), "z", zr - 0.4, zr + 0.12), "Trim_Black")
+    # Diffuser: a black recess that reaches up into the vertical tail face (visible from the chase camera),
+    # ~25 cm deep at the top; exhausts and strakes sit inside it.
+    zr, _ = S.z_rear(0.0, DIFF_TOP + 0.03)
+    diff = [(-0.68, 0.10), (0.68, 0.10), (0.68, DIFF_TOP - 0.03), (0.62, DIFF_TOP), (-0.62, DIFF_TOP), (-0.68, DIFF_TOP - 0.03)]
+    add(prism("cut_diffuser", chaikin(diff, iters=2), "z", zr - 0.6, zr + 0.25), "Trim_Black")
     # Fender vents (behind the front wheels).
     for side in (1, -1):
         o = prism(f"cut_vent{side}", fender_vent_outline(), "x", 0.90 if side > 0 else -1.2, 1.2 if side > 0 else -0.90)
@@ -435,20 +440,24 @@ def build_details(M, refs, log=print):
             parts.append(_sweep(f"Handle{side}", path, [(-0.007, -0.006), (0.007, -0.006), (0.006, 0.002), (-0.006, 0.002)], M["Chrome"], up=(side, 0, 0)))
 
     # Exhaust tips (quad) in the diffuser and diffuser fins.
+    # Tips sit just inside the tail face, in the diffuser recess (not under the tucked-in lower bumper).
+    ye = DIFF_TOP - 0.075
     for side in (1, -1):
         for xc in (0.45, 0.555):
             x = xc * side
-            zr, _ = S.z_rear(x, 0.215)
-            z0 = (zr if zr is not None else -2.15) - 0.012
+            zr, _ = S.z_rear(x, DIFF_TOP + 0.03)
+            z0 = (zr if zr is not None else -2.15) + 0.02
             from lights import _tube, _disc
-            parts.append(_tube(f"ExhaustOut{side}{xc}", (x, 0.215, z0), (0, 0, 1), 0.046, 0.16, M["Chrome"], inward=False))
-            parts.append(_tube(f"ExhaustIn{side}{xc}", (x, 0.215, z0), (0, 0, 1), 0.040, 0.16, M["Chrome"], inward=True))
-            parts.append(_disc(f"ExhaustLip{side}{xc}", (x, 0.215, z0), (0, 0, -1), 0.046, 0.040, M["Chrome"]))
-            parts.append(_disc(f"ExhaustCap{side}{xc}", (x, 0.215, z0 + 0.06), (0, 0, -1), 0.041, 0.0, M["Trim_Black"]))
+            parts.append(_tube(f"ExhaustOut{side}{xc}", (x, ye, z0), (0, 0, 1), 0.046, 0.16, M["Chrome"], inward=False))
+            parts.append(_tube(f"ExhaustIn{side}{xc}", (x, ye, z0), (0, 0, 1), 0.040, 0.16, M["Chrome"], inward=True))
+            parts.append(_disc(f"ExhaustLip{side}{xc}", (x, ye, z0), (0, 0, -1), 0.046, 0.040, M["Chrome"]))
+            parts.append(_disc(f"ExhaustCap{side}{xc}", (x, ye, z0 + 0.06), (0, 0, -1), 0.041, 0.0, M["Trim_Black"]))
+    # Strakes: from the recess ceiling down to the floor line, ending at the tail face.
     for x in (0.0, -0.17, 0.17, -0.31, 0.31):
-        zr, _ = S.z_rear(x, 0.26)
-        zr = zr if zr is not None else -2.1
-        parts.append(_box(f"Fin{x}", (x, 0.175, zr + 0.13), (0.006, 0.11, 0.26), M["Trim_Black"]))
+        zr, _ = S.z_rear(x, DIFF_TOP + 0.03)
+        zr = zr if zr is not None else -2.15
+        y0, y1 = 0.13, DIFF_TOP - 0.005
+        parts.append(_box(f"Fin{x}", (x, 0.5 * (y0 + y1), zr + 0.03 + 0.13), (0.006, y1 - y0, 0.26), M["Trim_Black"]))
 
     # Splitter: thin black blade following the nose's lower edge.
     path = []
