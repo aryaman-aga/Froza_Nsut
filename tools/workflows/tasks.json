@@ -1,0 +1,93 @@
+{
+  "_about": "Ready-made task entries for tools/workflows/build.js (pass a subset as args.tasks). 'needs' lists tasks whose output this one builds on; it can start before they finish (builders use stand-ins), but results are better after. docs/handoff.md has each task's state and the suggested batches.",
+  "tasks": [
+    {
+      "id": "3", "title": "World builder", "plan": "main", "hours": 4, "resume": true, "needs": [],
+      "notes": "- The runtime builders depend on format-valid world data in public/data/world/: never leave it in a broken state; commit whenever the format tests pass.\n- Numba-compile hot loops (erosion, carving, rasterising). Run full builds under tools/cpu.sh."
+    },
+    {
+      "id": "4a", "title": "Terrain, road and water textures; skies", "plan": "main", "hours": 3, "resume": true, "needs": [],
+      "notes": "- 8k EXR HDRIs are large downloads; fetch each once (cached under assets-src/cache) and process with numpy (imageio or OpenImageIO from bpy can read EXR; OpenEXR is in requirements.txt).\n- Terrain and road textures are seen from a car at 1-50 m: realism of the albedo/normal/roughness at that distance matters most."
+    },
+    {
+      "id": "4b", "title": "Vegetation and rock models", "plan": "main", "hours": 4, "resume": true, "needs": [],
+      "notes": "- Poly Haven tree models are heavy (millions of triangles, 4k textures): import at 2k, process one model at a time, and run each conversion as its own process so memory is released.\n- The forest is most of what the player sees: crown silhouettes, leaf-card density at LOD1, bark and needle colour must look right in a lineup at golden-hour light."
+    },
+    {
+      "id": "5", "title": "The car: Ravelle GT", "plan": "main", "hours": 5, "resume": true, "needs": [],
+      "notes": "- This is the hero asset, seen up close in every frame and from the cockpit. Get proportions and silhouette right first (block out, preview from 4 angles, compare with real GT coupes' proportions without copying any), then surfacing, then detail.\n- Model with subdivision surfaces (lofted cross-sections or a cage mesh with creases), then apply. Judge surfacing by reflections in previews: use a Poly Haven studio or outdoor HDRI for the preview world.\n- Pivot/axis rules in the task are what the runtime animates: verify them with check_car.mjs after every export."
+    },
+    {
+      "id": "6a", "title": "Architecture kit", "plan": "main", "hours": 4, "resume": true, "needs": [],
+      "notes": "- Buildings are seen from the road at 5-200 m: believable massing, roof overhangs, window depth (inset frames), balconies and material breakup matter more than interior detail.\n- Keep the kit under 30 MiB: shared texture atlases, LOD1 very cheap."
+    },
+    {
+      "id": "6b", "title": "Road furniture and props kit", "plan": "main", "hours": 3, "resume": true, "needs": [],
+      "notes": "- Sign lettering uses an OFL font (e.g. Overpass) downloaded from github.com or fonts.gstatic.com into assets-src/cache/fonts/ (re-download it if the cache is empty).\n- Guardrails line kilometres of road: their segment geometry must chain seamlessly end to end and on slopes."
+    },
+    {
+      "id": "2", "title": "World runtime (CPU data and queries)", "plan": "main", "hours": 2, "resume": true, "needs": ["3"],
+      "notes": "- Build against synthetic data in tests; the browser check uses the real public/data/world/* files.\n- Physics calls groundAt ~1000 times per second with hints: keep it allocation-free and O(1) with a hint."
+    },
+    {
+      "id": "7", "title": "Render core", "plan": "main", "hours": 4, "resume": true, "needs": ["4a"],
+      "notes": "- Other systems depend on Environment.patchMaterial/fogGlsl/uniforms: keep them working and committed at every step.\n- Until public/data/sky/* exists use the procedural fallback sky and keep the decode path tested in unit tests.\n- The owner's machine is Chrome on a Mac: Apple GPUs via ANGLE Metal. Be conservative with full-screen passes at 4K. On the Mac, headless Chromium uses the real GPU, so frame times in smoke runs are meaningful: measure them."
+    },
+    {
+      "id": "8", "title": "Terrain, roads and water rendering", "plan": "main", "hours": 5, "resume": true, "needs": ["2", "3", "4a", "7"],
+      "notes": "- Load what you need defensively (ctx.world may be the flat fallback and ctx.env the fallback lights if Tasks 2 or 7 break; you may decode public/data/world/height.png yourself via ctx.assets.dataImage).\n- Terrain is most of every frame: it must look photo-real at 1-50 m (layer blending, detail normals, no visible tiling) and hold up at 10 km (atmosphere, far ring, forest tint)."
+    },
+    {
+      "id": "9", "title": "Vegetation and props runtime", "plan": "main", "hours": 5, "resume": true, "needs": ["2", "3", "4b", "6a", "6b"],
+      "notes": "- Models from Tasks 4b, 6a, 6b keep arriving: use placeholder boxes (modelTemplate) for missing ones and re-check as public/data/manifest.json gains models (run node tools/assets/merge_manifest.mjs).\n- Read masks/heights defensively.\n- Forests are the signature look: dense, varied, correctly grounded (no floating trees), no visible LOD pops."
+    },
+    {
+      "id": "10", "title": "Vehicle physics and autopilot", "plan": "main", "hours": 4, "resume": true, "needs": ["2"],
+      "notes": "- Pure TypeScript and fully testable in Node: most of your loop is vitest. Use synthetic worlds in tests (a flat World + synthetic roads + a ColliderWorld; small test doubles in tests/ where needed).\n- Feel matters: friendly and stable with assists on (default), lively but controllable with them off. Avoid low-speed jitter and suspension oscillation at 240 Hz."
+    },
+    {
+      "id": "11", "title": "Car visual and cameras", "plan": "main", "hours": 4, "resume": true, "needs": ["5", "10"],
+      "notes": "- Use public/data/models/ravelle_gt.glb.png when it exists (fallback box car otherwise) and verify every pivot visually (wheels steer and spin the right way, steering wheel turns with the input).\n- The chase camera is what the player sees 90 % of the time: smooth, no jitter at 240 Hz physics vs 120 Hz render (interpolate), a sense of speed."
+    },
+    {
+      "id": "12", "title": "Gameplay and UI", "plan": "main", "hours": 4, "resume": true, "needs": ["2", "3"],
+      "notes": "- Design rules for UI text are hard requirements (sentence case, >= 13 CSS px, no tracked caps, no monospace eyebrow labels). Aim for a polished, modern, minimal look that sits well over a photo-real scene (dark translucent panels, crisp type).\n- The UI font is self-hosted Inter (OFL) in public/fonts."
+    },
+    {
+      "id": "13", "title": "Input and audio", "plan": "main", "hours": 2, "resume": true, "needs": [],
+      "notes": "- Audio can't be judged by ear by the builder: keep the synthesis parameters grounded in how real engines and tyres sound (firing frequency, harmonics, resonances), keep mapping functions pure and unit-tested, and make sure nothing clips (a limiter/compressor on the master). On the Mac, the owner can listen: list what they should listen for in your report."
+    },
+    {
+      "id": "16a", "title": "Pica Sprint hot hatchback (Blender)", "plan": "cars", "hours": 4, "resume": true, "needs": [],
+      "notes": "Your car id is pica_sprint (row 16a of the table). Output both models (drivable and traffic) and the fragment public/data/manifests/cars_pica_sprint.json. Your folder is tools/blender/cars/pica_sprint/; read the Ravelle GT builder (tools/blender/car/) only for ideas and never import from it. The contract check node tools/blender/cars/check_car.mjs --id pica_sprint must PASS at the end. Badge: an original PICA wordmark."
+    },
+    {
+      "id": "16b", "title": "Varne Touring estate (Blender)", "plan": "cars", "hours": 4, "resume": true, "needs": [],
+      "notes": "Your car id is varne_touring (row 16b of the table). Output both models (drivable and traffic) and the fragment public/data/manifests/cars_varne_touring.json. Your folder is tools/blender/cars/varne_touring/; read the Ravelle GT builder (tools/blender/car/) only for ideas and never import from it. The contract check node tools/blender/cars/check_car.mjs --id varne_touring must PASS at the end. Badge: an original VARNE wordmark."
+    },
+    {
+      "id": "16c", "title": "Gams 4x4 off-roader (Blender)", "plan": "cars", "hours": 4, "resume": true, "needs": [],
+      "notes": "Your car id is gams_4x4 (row 16c of the table). Output both models (drivable and traffic) and the fragment public/data/manifests/cars_gams_4x4.json. Your folder is tools/blender/cars/gams_4x4/; read the Ravelle GT builder (tools/blender/car/) only for ideas and never import from it. The spare wheel on the tailgate is part of the body/trim and must never be named Wheel_*. The contract check node tools/blender/cars/check_car.mjs --id gams_4x4 must PASS at the end. Badge: an original GAMS wordmark."
+    },
+    {
+      "id": "16d", "title": "Alcina 1600 1960s coupe (Blender)", "plan": "cars", "hours": 4, "resume": true, "needs": [],
+      "notes": "Your car id is alcina_1600 (row 16d of the table). Output both models (drivable and traffic) and the fragment public/data/manifests/cars_alcina_1600.json. Your folder is tools/blender/cars/alcina_1600/; read the Ravelle GT builder (tools/blender/car/) only for ideas and never import from it. Period detail matters: chrome, thin pillars, narrow tyres, a wood-rim wheel, analog dials (two chrome bezels with glass over the 2:1 GaugeScreen panel). The contract check node tools/blender/cars/check_car.mjs --id alcina_1600 must PASS at the end. Badge: an original ALCINA wordmark."
+    },
+    {
+      "id": "17a", "title": "Traffic system (logic)", "plan": "cars", "engine": true, "hours": 4, "resume": true, "needs": ["2", "3", "10"],
+      "notes": "You own src/traffic/traffic.ts (replace the stub) and src/traffic/{lanes,driver,junctions,spawner,parking,contacts,pool}.ts plus tests/traffic.test.ts. Task 17b owns src/traffic/visuals.ts and its helpers: never edit its files; call createTrafficVisuals(ctx) from your createTraffic and talk to it only through the TrafficVisuals contract. Build and test against synthetic road networks in your tests; on the real world, fall back gracefully when roads are missing. VehicleSim.applyImpulse/translate are optional until Task 18a: call them only if present. In headless runs the page URL needs ?traffic=normal (tests default to traffic off); window.__tarnwald.trafficDebug.list() is the logic's debug view."
+    },
+    {
+      "id": "17b", "title": "Traffic visuals and the ghost car", "plan": "cars", "engine": true, "hours": 4, "resume": true, "needs": ["16a", "16b", "16c", "16d"],
+      "notes": "You own src/traffic/visuals.ts (replace the stub), src/traffic/{carModels,lod,lights,ghost}.ts, tests/trafficVisuals.test.ts and tests/fixtures/trafficCar.ts. Task 17a owns src/traffic/traffic.ts (which creates your visuals) and its helpers: never edit its files. If 17a hasn't wired your factory yet, drive your module directly in the dev smoke harness with --eval (import('/src/traffic/visuals.ts'), create it with window.__tarnwald.ctx, sync it with views you build in the page) or a debug hook window.__tarnwald.trafficVisualsDebug from your own module. Use the procedural stand-in fixture with the exact traffic node structure for cars whose models don't exist yet, and switch to the real models automatically when their manifests appear."
+    },
+    {
+      "id": "18a", "title": "Garage physics and engine sounds", "plan": "cars", "engine": true, "hours": 4, "resume": false, "needs": ["10", "13"],
+      "notes": "Not started yet. Start only when Tasks 10 and 13 are finished (their reviewers done): you modify their files (src/vehicle/spec.ts, src/vehicle/sim.ts, src/audio/audio.ts, src/audio/engine.ts and the modules they use) and must keep their tests passing."
+    },
+    {
+      "id": "18b", "title": "Garage, per-car visuals and the ghost run", "plan": "cars", "engine": true, "hours": 4, "resume": false, "needs": ["11", "12", "17b"],
+      "notes": "Not started yet. Start only when Tasks 11, 12 and 17b are finished (their reviewers done): you modify their files and must keep their tests passing."
+    }
+  ]
+}

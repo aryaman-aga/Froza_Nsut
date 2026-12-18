@@ -243,7 +243,7 @@ These budgets can't be measured here (no GPU). The in-game benchmark and perform
 ### 7.5 Delivery
 
 1. **A playable link:** the built game published as a claude.ai artifact (multi-file).
-2. **Source project** in `/home/user/tarnwald` (a git repository; this cloud container is temporary, so the owner should get it pushed to a GitHub repository of their own — asked; until then it lives here):
+2. **Source project:** this git repository. It was started in a temporary cloud container and moved to the owner's Mac (see `docs/handoff.md`); pushing it to a GitHub repository is the owner's call. It holds:
    - game source (`src/`)
    - world build pipeline (`tools/world/`)
    - Blender scripts (`tools/blender/`) and the `.blend` files they produced
