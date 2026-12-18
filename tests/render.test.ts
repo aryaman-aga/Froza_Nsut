@@ -267,3 +267,21 @@ describe('rgbe and sky encodings', () => {
     expect(equirectU(-1, 0)).toBeCloseTo(1, 6);
   });
 });
+
+describe('pipeline and benchmark helpers', () => {
+  it('low1Ms is the 99th percentile of the last 2 s', async () => {
+    const { percentile99 } = await import('../src/render/pipeline');
+    const n = 200, durs = new Float64Array(512), stamps = new Float64Array(512), scratch = new Float64Array(512);
+    for (let i = 0; i < n; i++) { durs[i] = i === 150 ? 80 : i === 151 ? 60 : 8; stamps[i] = 1000 + i * 8; }
+    durs[0] = 500; stamps[0] = 0; // older than the window: ignored
+    expect(percentile99(durs, stamps, n, 1000 + n * 8, 2000, scratch)).toBe(60);
+    expect(percentile99(durs, stamps, 0, 0, 2000, scratch)).toBe(0);
+  });
+  it('startup score is pixel throughput relative to the reference', async () => {
+    const { scoreFromTimes, REF_THROUGHPUT } = await import('../src/render/benchmark');
+    const ms = (3456 * 2234) / REF_THROUGHPUT;
+    expect(scoreFromTimes([ms, ms * 0.9, ms * 1.1, 1000, 0.1], 3456, 2234)).toBeCloseTo(1, 1);
+    expect(scoreFromTimes([ms * 2, ms * 2, ms * 2], 3456, 2234)).toBeCloseTo(0.5, 5);
+    expect(scoreFromTimes([], 100, 100)).toBe(1);
+  });
+});

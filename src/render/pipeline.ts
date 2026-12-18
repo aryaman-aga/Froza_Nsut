@@ -240,10 +240,12 @@ class Pipeline implements RenderPipeline {
         a.intensity = 2.2;
         a.color = new Color(0, 0, 0);
       }
-      const hi = q.id === 'high' || q.id === 'ultra';
-      this.ao.configuration.aoSamples = hi ? 16 : 8;
-      this.ao.configuration.denoiseSamples = hi ? 8 : 4;
-      this.ao.configuration.denoiseRadius = hi ? 12 : 8;
+      // Measured on an M2 at 1920×1080: 16 samples + 2 denoise iterations ≈ 8 ms, 8 + 1 ≈ 3-4 ms.
+      const a = this.ao.configuration;
+      a.aoSamples = q.id === 'ultra' ? 16 : q.id === 'high' ? 12 : 8;
+      a.denoiseSamples = q.id === 'medium' ? 4 : 8;
+      a.denoiseRadius = q.id === 'medium' ? 8 : 12;
+      a.denoiseIterations = q.id === 'medium' ? 1 : 2;
       c.addPass(this.ao);
     }
     if (q.bloom && !this.bloom) {
