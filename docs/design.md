@@ -196,7 +196,7 @@ All generated live with Web Audio (no recorded audio is available from allowed C
 - **Game:** TypeScript, Three.js (WebGL 2 renderer), Vite build. Post-processing with the `postprocessing` library (pmndrs) and N8AO for ambient occlusion. Custom vehicle physics; no physics engine.
 - **World build:** Python 3.13 with NumPy (and Numba where a loop must be fast, e.g. erosion).
 - **Models:** Blender 5.3 as a Python module (`bpy` from PyPI), run headless. Cycles on CPU for preview renders and bakes (the container has no GPU).
-- **Asset optimization:** glTF-Transform (dedupe, prune, weld, meshopt compression, simplification for detail levels), and textures as KTX2 (Basis) or WebP, whichever the hosting page can decode (see 8).
+- **Asset optimization:** glTF-Transform (dedupe, prune, weld, meshopt compression and quantization, simplification for detail levels). Textures are WebP (JPEG for the sky). GPU-compressed KTX2 isn't possible: the hosting page refuses to serve it (see 8). VRAM is kept in check by the preset's texture-size cap, and all textures upload during loading, never mid-drive.
 - **WebGPU** is explicitly out of scope for this version. WebGL 2 is the most predictable path to a stable, testable result. A later version can move to the WebGPU renderer.
 
 ### 7.3 Rendering features (what the look is built from)
@@ -242,7 +242,7 @@ These budgets can't be measured here (no GPU). The in-game benchmark and perform
 ### 7.5 Delivery
 
 1. **A playable link:** the built game published as a claude.ai artifact (multi-file).
-2. **Source project** in `/home/user/tarnwald`:
+2. **Source project** in `/home/user/tarnwald` (a git repository; this cloud container is temporary, so the owner should get it pushed to a GitHub repository of their own — asked; until then it lives here):
    - game source (`src/`)
    - world build pipeline (`tools/world/`)
    - Blender scripts (`tools/blender/`) and the `.blend` files they produced
@@ -251,13 +251,14 @@ These budgets can't be measured here (no GPU). The in-game benchmark and perform
 
 ## 8. Constraints
 
-- **Browsers:** desktop Chrome, Edge and Safari with WebGL 2. Chrome on Mac supports 120 Hz ProMotion.
+- **Browsers:** desktop Chrome, Edge and Safari with WebGL 2. Chrome on Mac supports 120 Hz ProMotion; Safari limits pages to 60 fps by default, so the game says so when it detects Safari.
+- **Owner's setup:** Chrome on a Mac (from their screenshots); exact chip unknown. Presets are calibrated conservatively, automatic scaling does the rest, and the owner can run the in-game benchmark once the first playable link exists.
 - **Hosting (claude.ai artifact):**
   - The page may load its own files by relative path, plus scripts and fonts from a short list of CDNs. Everything else is blocked.
   - Fullscreen, pointer lock and audio must start from a click.
   - Per publish call: files up to 32 MiB each, 64 MiB and 256 files in total. A larger game is published in several calls.
-  - Whether WebAssembly (needed by the KTX2 and meshopt decoders) runs under the page's security policy must be **tested early**. If it doesn't, ship WebP textures and uncompressed or quantized geometry instead.
-  - Files in unusual binary formats may block sharing outside the owner's organization (they can't be reviewed). Prefer reviewable formats (PNG/WebP/JPEG/JSON) where it costs little.
+  - **Tested on 2026-12-18 in the real viewer:** the page serves only `png webp jpg jpeg json js mjs css wasm txt csv svg woff2 mp3 wav ogg webm mp4 xml md`; `.glb .gltf .bin .ktx2 .hdr .exr` get HTTP 415. WebAssembly, Web Workers, module imports and WebGL 2 all work.
+  - So every binary payload (models, heightmaps, typed arrays) ships inside a PNG and is decoded byte-exactly by the game (see `docs/architecture.md` §2). Textures are WebP/JPEG. All of these are ordinary image files, which also keeps the link shareable outside the organization.
 - **Build container:**
   - 4 CPU cores, 15 GB RAM, no GPU.
   - Blender renders and bakes run on CPU.

@@ -1,0 +1,1057 @@
+{
+ "_doc": "Shared list of model ids. Asset builders must produce exactly these ids (file or kit node); the world builder may place only these ids; the runtime draws a grey placeholder box of `size` [w, h, d] (model space: x width, y height, z depth/forward) for any id whose model is missing. `by` names the plan task that produces it. `kit` = the kit file the node lives in (models/<kit>.glb.png); otherwise models/<id>.glb.png. Kit items are root-level nodes named by their id; the runtime uses each kit node's local space as model space (it ignores the node's own transform), so items can sit side by side in the .blend.",
+ "models": {
+  "tree_fir": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    7,
+    26,
+    7
+   ],
+   "source": "polyhaven:fir_tree_01"
+  },
+  "tree_pine": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    8,
+    22,
+    8
+   ],
+   "source": "polyhaven:pine_tree_01"
+  },
+  "tree_fir_young": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    3,
+    6,
+    3
+   ],
+   "source": "polyhaven:fir_sapling_medium"
+  },
+  "tree_fir_sapling": {
+   "by": "T4b",
+   "category": "shrub",
+   "size": [
+    1.2,
+    1.8,
+    1.2
+   ],
+   "source": "polyhaven:fir_sapling"
+  },
+  "tree_pine_young": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    3,
+    5,
+    3
+   ],
+   "source": "polyhaven:pine_sapling_medium"
+  },
+  "tree_pine_sapling": {
+   "by": "T4b",
+   "category": "shrub",
+   "size": [
+    1,
+    1.2,
+    1
+   ],
+   "source": "polyhaven:pine_sapling_small"
+  },
+  "tree_broadleaf_small": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    5,
+    7,
+    5
+   ],
+   "source": "polyhaven:tree_small_02"
+  },
+  "tree_birch": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    6,
+    17,
+    6
+   ],
+   "source": "blender (ambientCG/Poly Haven bark + leaf textures)"
+  },
+  "tree_larch": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    7,
+    22,
+    7
+   ],
+   "source": "blender"
+  },
+  "tree_beech": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "source": "blender"
+  },
+  "shrub_a": {
+   "by": "T4b",
+   "category": "shrub",
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "source": "polyhaven:shrub_01"
+  },
+  "shrub_b": {
+   "by": "T4b",
+   "category": "shrub",
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "source": "polyhaven:shrub_02"
+  },
+  "shrub_c": {
+   "by": "T4b",
+   "category": "shrub",
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "source": "polyhaven:shrub_03"
+  },
+  "shrub_d": {
+   "by": "T4b",
+   "category": "shrub",
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ],
+   "source": "polyhaven:shrub_04"
+  },
+  "fern": {
+   "by": "T4b",
+   "category": "groundcover",
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "source": "polyhaven:fern_02"
+  },
+  "grass_tuft_a": {
+   "by": "T4b",
+   "category": "groundcover",
+   "size": [
+    0.6,
+    0.5,
+    0.6
+   ],
+   "source": "polyhaven:grass_medium_01"
+  },
+  "grass_tuft_b": {
+   "by": "T4b",
+   "category": "groundcover",
+   "size": [
+    0.6,
+    0.5,
+    0.6
+   ],
+   "source": "polyhaven:grass_medium_02"
+  },
+  "flower_dandelion": {
+   "by": "T4b",
+   "category": "groundcover",
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "source": "polyhaven:dandelion_01"
+  },
+  "flower_celandine": {
+   "by": "T4b",
+   "category": "groundcover",
+   "size": [
+    0.3,
+    0.2,
+    0.3
+   ],
+   "source": "polyhaven:celandine_01"
+  },
+  "moss_patch": {
+   "by": "T4b",
+   "category": "groundcover",
+   "size": [
+    1,
+    0.1,
+    1
+   ],
+   "source": "polyhaven:moss_01"
+  },
+  "deadwood_trunk": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    1,
+    0.8,
+    6
+   ],
+   "source": "polyhaven:dead_tree_trunk"
+  },
+  "stump_a": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    0.8,
+    0.6,
+    0.8
+   ],
+   "source": "polyhaven:tree_stump_01"
+  },
+  "stump_b": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    0.8,
+    0.6,
+    0.8
+   ],
+   "source": "polyhaven:tree_stump_02"
+  },
+  "branches_dry": {
+   "by": "T4b",
+   "category": "groundcover",
+   "size": [
+    2,
+    0.4,
+    2
+   ],
+   "source": "polyhaven:dry_branches_medium_01"
+  },
+  "rock_moss_a": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    1.5,
+    1,
+    1.5
+   ],
+   "source": "polyhaven:rock_moss_set_01 (piece 1)"
+  },
+  "rock_moss_b": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    1.5,
+    1,
+    1.5
+   ],
+   "source": "polyhaven:rock_moss_set_01 (piece 2)"
+  },
+  "rock_moss_c": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    2,
+    1.2,
+    2
+   ],
+   "source": "polyhaven:rock_moss_set_02"
+  },
+  "boulder_a": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    3,
+    2,
+    3
+   ],
+   "source": "polyhaven:boulder_01"
+  },
+  "rock_a": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    2,
+    1.5,
+    2
+   ],
+   "source": "polyhaven:rock_07"
+  },
+  "rock_b": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    2,
+    1.5,
+    2
+   ],
+   "source": "polyhaven:rock_09"
+  },
+  "cliff_a": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    10,
+    8,
+    6
+   ],
+   "source": "polyhaven:rock_face_01"
+  },
+  "cliff_b": {
+   "by": "T4b",
+   "category": "rock",
+   "size": [
+    10,
+    8,
+    6
+   ],
+   "source": "polyhaven:rock_face_02"
+  },
+  "stone_small": {
+   "by": "T4b",
+   "category": "groundcover",
+   "size": [
+    0.4,
+    0.2,
+    0.4
+   ],
+   "source": "polyhaven:stone_01"
+  },
+  "ravelle_gt": {
+   "by": "T5",
+   "category": "car",
+   "size": [
+    1.95,
+    1.25,
+    4.55
+   ],
+   "source": "blender"
+  },
+  "house_alpine_a": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    12,
+    10,
+    10
+   ]
+  },
+  "house_alpine_b": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    10,
+    9,
+    12
+   ]
+  },
+  "house_alpine_c": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    14,
+    11,
+    11
+   ]
+  },
+  "house_alpine_d": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    9,
+    8,
+    9
+   ]
+  },
+  "house_town_a": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    11,
+    13,
+    10
+   ]
+  },
+  "house_town_b": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    9,
+    12,
+    12
+   ]
+  },
+  "church": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    14,
+    38,
+    28
+   ]
+  },
+  "hotel_lake": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    26,
+    16,
+    14
+   ]
+  },
+  "cafe_lake": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    12,
+    7,
+    9
+   ]
+  },
+  "boathouse_a": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    7,
+    6,
+    12
+   ]
+  },
+  "boathouse_b": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    9,
+    7,
+    14
+   ]
+  },
+  "farmhouse_a": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    16,
+    11,
+    13
+   ]
+  },
+  "farmhouse_b": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    14,
+    10,
+    12
+   ]
+  },
+  "barn_a": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    18,
+    12,
+    24
+   ]
+  },
+  "barn_b": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    14,
+    10,
+    18
+   ]
+  },
+  "hay_barn": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    6,
+    5,
+    8
+   ]
+  },
+  "garage_shed": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    6,
+    4,
+    7
+   ]
+  },
+  "chapel_wayside": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    4,
+    6,
+    5
+   ]
+  },
+  "mountain_hut": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "building",
+   "size": [
+    14,
+    10,
+    12
+   ]
+  },
+  "fountain_village": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "prop",
+   "size": [
+    4,
+    3,
+    4
+   ]
+  },
+  "stone_wall_4m": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "prop",
+   "size": [
+    4,
+    1.2,
+    0.6
+   ]
+  },
+  "pier_straight_8m": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "prop",
+   "size": [
+    2.5,
+    1.2,
+    8
+   ],
+   "source": "polyhaven:modular_wooden_pier (adapted)"
+  },
+  "pier_end": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "prop",
+   "size": [
+    4,
+    1.2,
+    4
+   ]
+  },
+  "boat_rowboat": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "boat",
+   "size": [
+    1.4,
+    0.7,
+    4.2
+   ]
+  },
+  "boat_sail_small": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "boat",
+   "size": [
+    2.2,
+    9,
+    6.5
+   ]
+  },
+  "viaduct_arch_20m": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "bridge",
+   "size": [
+    9,
+    12,
+    20
+   ],
+   "note": "deck top at y=-0.06 (the road ribbon drawn by the runtime sits 6 cm above it), parapets built in at x=\u00b14.25, arch spans z -10..10 hanging down to y=-12; placed along the road every 20 m"
+  },
+  "viaduct_pier_10m": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "bridge",
+   "size": [
+    8,
+    10,
+    5
+   ],
+   "note": "stackable stone pier segment, top at y=0, bottom at y=-10; stacked under arch joints down to the ground"
+  },
+  "bridge_concrete_20m": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "bridge",
+   "size": [
+    9.5,
+    1.6,
+    20
+   ],
+   "note": "deck top at y=-0.06 (road ribbon sits above it), railings built in; placed along the road every 20 m"
+  },
+  "bridge_pier_10m": {
+   "by": "T6a",
+   "kit": "architecture",
+   "category": "bridge",
+   "size": [
+    2,
+    10,
+    4
+   ],
+   "note": "stackable concrete pier segment, top at y=0, bottom at y=-10"
+  },
+  "guardrail_4m": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.4,
+    0.8,
+    4
+   ],
+   "note": "galvanised W-beam segment incl. one post at z=-2; origin at ground below beam centre; place end-to-end along road"
+  },
+  "guardrail_end": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.5,
+    0.8,
+    1.5
+   ]
+  },
+  "parapet_4m": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.5,
+    0.7,
+    4
+   ],
+   "note": "dry-stone/mortared road parapet wall segment"
+  },
+  "delineator": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.12,
+    1.0,
+    0.12
+   ]
+  },
+  "chevron_left": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.8,
+    1.6,
+    0.1
+   ]
+  },
+  "chevron_right": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.8,
+    1.6,
+    0.1
+   ]
+  },
+  "sign_curve_left": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ]
+  },
+  "sign_curve_right": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ]
+  },
+  "sign_hairpins": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ]
+  },
+  "sign_steep": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ]
+  },
+  "sign_cattle": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.9,
+    2.4,
+    0.1
+   ]
+  },
+  "sign_place_vellhaven": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "note": "place-name sign reading 'Vellhaven' (white text on brown/blue plate, original design)"
+  },
+  "sign_place_hofstetten": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "note": "place-name sign reading 'Hofstetten' (white text on brown/blue plate, original design)"
+  },
+  "sign_place_kaltenjoch": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "note": "place-name sign reading 'Kaltenjoch' (white text on brown/blue plate, original design)"
+  },
+  "sign_place_mirrenwald": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "note": "place-name sign reading 'Mirrenwald' (white text on brown/blue plate, original design)"
+  },
+  "sign_place_sonnhang": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "note": "place-name sign reading 'Sonnhang' (white text on brown/blue plate, original design)"
+  },
+  "sign_place_grauspitz": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "note": "place-name sign reading 'Grauspitz' (white text on brown/blue plate, original design)"
+  },
+  "sign_place_ilsbach": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "note": "place-name sign reading 'Ilsbach' (white text on brown/blue plate, original design)"
+  },
+  "sign_place_steinbogen": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    2.4,
+    0.1
+   ],
+   "note": "place-name sign reading 'Steinbogen' (white text on brown/blue plate, original design)"
+  },
+  "sign_direction_a": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "note": "junction sign: upper plate 'Vellhaven' arrow left, lower plate 'Kaltenjoch' arrow right"
+  },
+  "sign_direction_b": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "note": "junction sign: upper plate 'Hofstetten' arrow left, lower plate 'Vellhaven' arrow right"
+  },
+  "sign_direction_c": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "note": "junction sign: upper plate 'Mirrenwald' arrow left, lower plate 'Kaltenjoch' arrow right"
+  },
+  "sign_direction_d": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "note": "junction sign: upper plate 'Grauspitz' arrow left, lower plate 'Hofstetten' arrow right"
+  },
+  "sign_direction_e": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "note": "junction sign: upper plate 'Sonnhang' arrow left, lower plate 'Steinbogen' arrow right"
+  },
+  "sign_direction_f": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    2.2,
+    2.6,
+    0.1
+   ],
+   "note": "junction sign: upper plate 'Ilsbach' arrow left, lower plate 'Vellhaven' arrow right"
+  },
+  "snow_pole": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.05,
+    2.5,
+    0.05
+   ]
+  },
+  "km_stone": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.35,
+    0.7,
+    0.25
+   ]
+  },
+  "street_lamp": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.4,
+    5.5,
+    1.2
+   ]
+  },
+  "bench": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.8,
+    0.9,
+    0.7
+   ]
+  },
+  "picnic_table": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.8,
+    0.8,
+    1.8
+   ]
+  },
+  "viewpoint_binoculars": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.5,
+    1.4,
+    0.6
+   ]
+  },
+  "fence_wood_4m": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.15,
+    1.2,
+    4
+   ]
+  },
+  "hay_bale_round": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.5,
+    1.2,
+    1.5
+   ]
+  },
+  "wood_pile": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    4,
+    1.5,
+    1.5
+   ]
+  },
+  "bus_stop": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    3,
+    2.6,
+    1.5
+   ]
+  },
+  "trash_bin": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.5,
+    1,
+    0.5
+   ]
+  },
+  "mailbox": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.4,
+    1.3,
+    0.3
+   ]
+  },
+  "utility_pole": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    1.6,
+    9,
+    0.3
+   ]
+  },
+  "road_barrier_concrete": {
+   "by": "T6b",
+   "kit": "roadkit",
+   "category": "prop",
+   "size": [
+    0.6,
+    0.8,
+    3
+   ],
+   "source": "polyhaven:concrete_road_barrier"
+  }
+ },
+ "places": [
+  "Vellhaven",
+  "Hofstetten",
+  "Kaltenjoch",
+  "Mirrenwald",
+  "Sonnhang",
+  "Grauspitz",
+  "Ilsbach",
+  "Steinbogen"
+ ]
+}
