@@ -31,7 +31,7 @@ An original open-world driving game for the browser. It's set in an invented 8 Ã
 
 ## Rules
 
-- **Licensing and originality:** use only CC0 sources (Poly Haven, ambientCG), OFL fonts, and our own work. No real car brands or badges, and nothing that looks like a real car model. Copy nothing from any existing game: the owner's reference was another browser driving game, and this one must not recreate its places, cars or look.
+- **Licensing and originality:** use only CC0 sources (Poly Haven, ambientCG), free fonts (OFL, or DejaVu's Bitstream Vera licence for texture lettering), and our own work. No real car brands or badges, and nothing that looks like a real car model. Copy nothing from any existing game: the owner's reference was another browser driving game, and this one must not recreate its places, cars or look.
 - **Privacy:** never put the owner's name, email or personal folder paths in files, commits, or requests to outside services.
 - **Git:** commit locally as the plans describe. Never push, and never open a pull request, unless the owner asks and names the repository.
 - **UI text:** sentence case, no tracked capitals, no monospace eyebrow labels, nothing smaller than 13 CSS px.
