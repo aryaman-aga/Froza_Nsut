@@ -25,20 +25,26 @@ describe('choosePreset', () => {
   it('Intel Iris at 4K with score 0.25 → low', () => {
     expect(choosePreset(caps('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)', 0.25, 3840, 2160))).toBe('low');
   });
-  it('Apple M3 Pro score 1.3 at 3456×2234 → high', () => {
-    expect(choosePreset(caps('ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)', 1.3, 3456, 2234))).toBe('high');
+  it('Apple M3 Pro: score 1.3 at 3456×2234 → low, score 3 at 1920×1080 → high', () => {
+    expect(choosePreset(caps('ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)', 1.3, 3456, 2234))).toBe('low');
+    expect(choosePreset(caps('ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)', 3, 1920, 1080))).toBe('high');
+  });
+  it('Apple M2 as measured (19 Dec): medium at 1280×720, low at 1920×1080', () => {
+    const m2 = 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)';
+    expect(choosePreset(caps(m2, 0.38, 1280, 720))).toBe('medium');
+    expect(choosePreset(caps(m2, 0.63, 1920, 1080))).toBe('low');
   });
   it('RTX 4080 score 3 at 2560×1440 → ultra', () => {
     expect(choosePreset(caps('ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)', 3, 2560, 1440))).toBe('ultra');
   });
-  it('unknown renderer score 1 → medium', () => {
-    expect(choosePreset(caps('Some Future GPU', 1, 2560, 1440))).toBe('medium');
+  it('unknown renderer score 1 → medium at 1080p, low at 1440p', () => {
+    expect(choosePreset(caps('Some Future GPU', 1, 2560, 1440))).toBe('low');
     expect(choosePreset(caps('', 1, 1920, 1080))).toBe('medium');
   });
   it('never ultra below tier 3, and weak scores fall back', () => {
     expect(choosePreset(caps('ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)', 9, 1920, 1080))).toBe('high');
     expect(choosePreset(caps('ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)', 0.1, 3456, 2234))).toBe('low');
-    expect(choosePreset(caps('Apple GPU', undefined, 2880, 1800))).toBe('medium'); // Safari masks the GPU: tier 1, default score
+    expect(choosePreset(caps('Apple GPU', undefined, 2880, 1800))).toBe('low'); // Safari masks the GPU: tier 1, default score
   });
 });
 
@@ -129,6 +135,22 @@ describe('resolution controller', () => {
       expect(pa.calls).toEqual(pb.calls);
       expect(a.scale).toBe(b.scale);
     }
+  });
+
+  it('a vsync mix of 16.7 and 33.3 ms frames (40 fps) lowers the scale', () => {
+    const p = fakePipeline();
+    const r = createResolutionController(fakeCtx(fast(), 'ultra', { targetFps: 60 }), p);
+    const t = r.targetMs;
+    for (let i = 0; i < 120; i++) r.update(i % 2 ? t * 2 : t);
+    expect(r.scale).toBeLessThan(0.95);
+  });
+
+  it('one slow frame in five does not lower the scale', () => {
+    const p = fakePipeline();
+    const r = createResolutionController(fakeCtx(fast(), 'ultra', { targetFps: 60 }), p);
+    const t = r.targetMs;
+    for (let i = 0; i < 300; i++) r.update(i % 5 ? t : t * 2);
+    expect(r.scale).toBe(1);
   });
 
   it('persistent very slow frames still lower the scale', () => {

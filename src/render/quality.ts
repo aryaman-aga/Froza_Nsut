@@ -38,10 +38,14 @@ export const PRESETS: Record<PresetId, QualityPreset> = {
 /** Native pixels of the reference display (MacBook Pro 16"). */
 export const REFERENCE_PIXELS = 3456 * 2234;
 /**
- * Effective score (benchmark score × reference pixels / native pixels) a preset needs to hold the refresh rate
- * at native resolution. Also used by the resolution controller for the starting render scale.
+ * Effective score (benchmark score × reference pixels / native pixels) a preset needs to hold 60 fps with dynamic
+ * resolution. Also used by the resolution controller for the starting render scale.
+ * Calibrated on an M2 (8-core GPU) driving the five test places with vsync (19 Dec): it scores ≈ 0.38 at
+ * 1280×720 (effective 3.2), where medium holds 60, and ≈ 0.63 at 1920×1080 (effective 2.4), where medium falls to
+ * 30-40 fps in the forest and gorge even at the 0.7071 scale floor (the terrain's fragment shader dominates), so
+ * medium needs ≈ 2.8. high and ultra cost 1.6× and 1.4× the preset below (uncapped frame times at 1280×720).
  */
-export const PRESET_COST: Record<PresetId, number> = { ultra: 2.2, high: 1.1, medium: 0.55, low: 0.28 };
+export const PRESET_COST: Record<PresetId, number> = { ultra: 6.2, high: 4.4, medium: 2.8, low: 0.28 };
 /** Score assumed per tier when no benchmark ran. */
 const TIER_SCORE = [0.02, 0.45, 1.1, 2.6];
 const ORDER: PresetId[] = ['low', 'medium', 'high', 'ultra'];

@@ -3,7 +3,8 @@
  *
  * Per-axis render scale in [AUTO_MIN_SCALE, quality.maxRenderScale], targeting 1000 / min(target fps, refresh).
  *  - Single outlier frames (> 2.5× or < 0.3× the target) change nothing; three in a row count as heavy load.
- *  - Lowers ~5 % after ~6 consecutive slow frames (10 % under heavy load), at most every 250 ms of frames.
+ *  - Lowers ~5 % after ~6 slow frames (10 % under heavy load), at most every 250 ms of frames. The count is leaky
+ *    (each good frame takes off a quarter), so a vsync mix of 16.7 and 33.3 ms frames lowers it too.
  *  - Raises ~2.5 % after ~1.5 s of comfortable frames. Under vsync a frame that hits the target says nothing about
  *    headroom, so a raise is a probe: if slow frames follow within ~1 s the scale goes back down and the wait
  *    before the next probe doubles (up to 24 s). With GPU timer queries (pipeline.gpuMs) the headroom is known and
@@ -123,7 +124,9 @@ class Controller implements ResolutionController {
       }
       return;
     }
-    this.slowRun = 0;
+    // Leaky count: under vsync a frame rate between 30 and 60 alternates 16.7 and 33.3 ms frames, so slow frames
+    // are rarely consecutive; one slow frame in three or more still adds up, an isolated one decays.
+    this.slowRun = Math.max(0, this.slowRun - 0.25);
     if (this.probing && this.probeAge > PROBE_WINDOW_MS) this.probing = false; // the probe held
     if (!comfortable) return;
     this.okMs += ms;
