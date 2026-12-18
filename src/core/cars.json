@@ -1,0 +1,40 @@
+{
+  "_doc": "Fixed facts about every car (design addendum 2026-12-18). Model space: origin on the ground between the axles, front +Z, left +X. Owner: integrator. Physics tuning lives in src/vehicle/spec.ts; Blender builds read this file for dimensions.",
+  "cars": {
+    "ravelle_gt": {
+      "name": "Ravelle GT", "kind": "GT coupé", "drivetrain": "rwd",
+      "length": 4.55, "width": 1.95, "height": 1.25,
+      "wheelbase": 2.62, "trackFront": 1.65, "trackRear": 1.62, "wheelRadius": 0.345,
+      "mass": 1550, "powerKw": 373, "cylinders": 8,
+      "model": "ravelle_gt", "trafficModel": null, "trafficWeight": 0
+    },
+    "pica_sprint": {
+      "name": "Pica Sprint", "kind": "Hot hatchback", "drivetrain": "fwd",
+      "length": 4.10, "width": 1.80, "height": 1.43,
+      "wheelbase": 2.58, "trackFront": 1.55, "trackRear": 1.53, "wheelRadius": 0.318,
+      "mass": 1290, "powerKw": 147, "cylinders": 4,
+      "model": "pica_sprint", "trafficModel": "pica_sprint_traffic", "trafficWeight": 0.36
+    },
+    "varne_touring": {
+      "name": "Varne Touring", "kind": "Estate", "drivetrain": "awd",
+      "length": 4.85, "width": 1.87, "height": 1.47,
+      "wheelbase": 2.85, "trackFront": 1.60, "trackRear": 1.59, "wheelRadius": 0.340,
+      "mass": 1720, "powerKw": 220, "cylinders": 5,
+      "model": "varne_touring", "trafficModel": "varne_touring_traffic", "trafficWeight": 0.34
+    },
+    "gams_4x4": {
+      "name": "Gams 4×4", "kind": "Off-roader", "drivetrain": "awd",
+      "length": 4.45, "width": 1.92, "height": 1.90,
+      "wheelbase": 2.70, "trackFront": 1.62, "trackRear": 1.62, "wheelRadius": 0.400,
+      "mass": 2150, "powerKw": 184, "cylinders": 6,
+      "model": "gams_4x4", "trafficModel": "gams_4x4_traffic", "trafficWeight": 0.20
+    },
+    "alcina_1600": {
+      "name": "Alcina 1600", "kind": "1960s coupé", "drivetrain": "rwd",
+      "length": 4.08, "width": 1.58, "height": 1.31,
+      "wheelbase": 2.35, "trackFront": 1.31, "trackRear": 1.28, "wheelRadius": 0.300,
+      "mass": 990, "powerKw": 85, "cylinders": 4,
+      "model": "alcina_1600", "trafficModel": "alcina_1600_traffic", "trafficWeight": 0.10
+    }
+  }
+}

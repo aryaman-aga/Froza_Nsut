@@ -35,6 +35,10 @@ export const DEFAULT_SETTINGS: Settings = {
   camera: 'chase',
   fov: 62,
   invertLookY: false,
+  car: 'ravelle_gt',
+  paintByCar: {},
+  traffic: 'normal',
+  ghost: true,
 };
 
 /** Query-string flags (headless tests and debugging). */

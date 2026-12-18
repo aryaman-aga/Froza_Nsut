@@ -14,7 +14,7 @@ import type {
   AudioSystem, AssistSettings, Autopilot, BenchmarkResult, CameraMode, CameraRig, Capabilities, CarSpec, CarVisual,
   Collider, ColliderWorld, ChallengeData, Environment, GameContext, GameSystem, Gameplay, GroundSample, Input,
   InputState, PresetId, QualityPreset, RenderPipeline, RenderStats, ResolutionController, RoadHit, RoadNetwork,
-  UI, UIDeps, VehicleInput, VehicleSim, VehicleState, WheelState, World, WorldMeta,
+  TrafficSystem, UI, UIDeps, VehicleInput, VehicleSim, VehicleState, WheelState, World, WorldMeta,
 } from '../core/contracts';
 import { Surface } from '../core/contracts';
 import { clamp, damp, wrapAngle } from '../core/math';
@@ -406,3 +406,8 @@ export function fallbackUI(ctx: GameContext, _deps: UIDeps): UI & GameSystem {
 }
 
 export type { Scene, Texture };
+
+/** No traffic (Task 17a not loaded). */
+export function fallbackTraffic(): TrafficSystem {
+  return { name: 'traffic', cars: [], setDensity() {}, setRouteClear() {}, collide() {}, setGhost() {}, reset() {} };
+}

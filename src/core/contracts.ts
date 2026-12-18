@@ -17,6 +17,10 @@ export type PresetId = 'ultra' | 'high' | 'medium' | 'low';
 export type LightingPresetId = 'golden' | 'midday' | 'overcast';
 export type CameraMode = 'chase' | 'far' | 'hood' | 'cockpit' | 'cinematic' | 'photo';
 export type Units = 'kmh' | 'mph';
+/** The five cars (design addendum 2026-12-18; facts in src/core/cars.ts). */
+export type CarId = 'ravelle_gt' | 'pica_sprint' | 'varne_touring' | 'gams_4x4' | 'alcina_1600';
+export type Drivetrain = 'rwd' | 'fwd' | 'awd';
+export type TrafficDensity = 'off' | 'light' | 'normal';
 
 /** Per-preset knobs. Every system reads what it needs from ctx.quality. Defined in src/render/quality.ts. */
 export interface QualityPreset {
@@ -90,6 +94,12 @@ export interface Settings {
   camera: CameraMode;
   fov: number;              // chase-camera base vertical FOV (degrees)
   invertLookY: boolean;
+  /** The car being driven (garage). `paint` is this car's paint; `paintByCar` remembers each car's choice. */
+  car: CarId;
+  paintByCar: Partial<Record<CarId, string>>;
+  traffic: TrafficDensity;
+  /** Show the best-run ghost car on timed routes. */
+  ghost: boolean;
 }
 
 export interface SettingsStore {
@@ -125,6 +135,12 @@ export interface GameEvents {
   'waypoint:set': { x: number; z: number } | null;
   'fasttravel': { id: string; x: number; z: number; heading: number };
   'loading:progress': { loaded: number; total: number; step: string };
+  /** The player's car hit a traffic car (impulse in N·s at world x, z). */
+  'traffic:contact': { impulse: number; x: number; z: number };
+  'garage:open': {};
+  'garage:close': {};
+  /** The driven car changed (after the garage swap finished). */
+  'car:changed': { id: CarId };
 }
 
 export interface EventBus {
@@ -473,7 +489,7 @@ export interface GameContext {
   /** Latest vehicle state (read-only for non-physics systems). */
   vehicle: VehicleState;
   /** App state. */
-  mode: 'loading' | 'title' | 'drive' | 'paused' | 'map' | 'photo' | 'benchmark';
+  mode: 'loading' | 'title' | 'drive' | 'paused' | 'map' | 'photo' | 'benchmark' | 'garage';
 }
 
 export interface GameSystem {
@@ -569,6 +585,10 @@ export interface CarSpec {
   gears: number[];       // forward ratios
   reverseRatio: number;
   finalDrive: number;
+  /** Which car this is (default 'ravelle_gt'), its drive layout (default 'rwd') and, for 'awd', the front torque share 0..1. */
+  id?: CarId;
+  drivetrain?: Drivetrain;
+  frontTorqueShare?: number;
 }
 
 export interface VehicleSim {
@@ -580,6 +600,12 @@ export interface VehicleSim {
   resetToRoad(): void;
   setAssists(a: AssistSettings): void;
   setTransmission(mode: 'auto' | 'manual'): void;
+  /** Car-to-car contact: instantaneous impulse (N·s, world space) at a world point. (Task 18a) */
+  applyImpulse?(impulse: Vector3, point: Vector3): void;
+  /** Contact separation: move the body by (dx, dz) metres, keeping its velocity. (Task 18a) */
+  translate?(dx: number, dz: number): void;
+  /** Switch to another car in place: keeps position and heading, stops the car, `spec` changes. (Task 18a) */
+  setSpec?(spec: CarSpec): void;
 }
 
 /* ------------------------------------------------------------------ */
@@ -622,6 +648,8 @@ export interface CarVisual extends GameSystem {
   sync(state: VehicleState, dt: number): void;
   setPaint(id: string): void;
   readonly paints: { id: string; name: string; color: string }[];
+  /** Load and show another car's model in this same object (sockets update; the camera keeps following). (Task 18b) */
+  setCar?(spec: CarSpec): Promise<void>;
 }
 
 export interface CameraRig extends GameSystem {
@@ -639,6 +667,8 @@ export interface AudioSystem extends GameSystem {
   resume(): Promise<void>;
   suspend(): void;
   updateAudio(ctx: GameContext, state: VehicleState, input: InputState): void;
+  /** Engine sound profile for another car. (Task 18a) */
+  setCar?(spec: CarSpec): void;
 }
 
 export interface Gameplay extends GameSystem {
@@ -650,12 +680,14 @@ export interface Gameplay extends GameSystem {
   clearWaypoint(): void;
   fastTravel(id: string): void;
   readonly progress: {
-    routes: Record<string, { best: number | null; medal: string | null }>;
+    routes: Record<string, { best: number | null; medal: string | null; car?: CarId }>;
     speedTraps: Record<string, { best: number | null; stars: number }>;
     viewpoints: Record<string, boolean>;
   };
   /** The active route challenge (for HUD), if any. */
   readonly active: { id: string; name: string; time: number; checkpoint: number; total: number; next: { x: number; y: number; z: number } | null } | null;
+  /** The best-run ghost for the active route at the current time, or null. (Task 18b) */
+  readonly ghost?: TrafficCarView | null;
 }
 
 export interface UIDeps {
@@ -683,7 +715,76 @@ export interface UI {
   openMap(): void;
   closeMap(): void;
   setPhotoMode(on: boolean): void;
+  /** Garage panel (car choice and paint) while the camera circles the car. (Task 18b) */
+  openGarage?(): void;
+  closeGarage?(): void;
   readonly isMenuOpen: boolean;
+  dispose(): void;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cars and traffic (design addendum 2026-12-18)                       */
+/* ------------------------------------------------------------------ */
+
+/** Fixed facts about a car (src/core/cars.ts, data in cars.json). */
+export interface CarInfo {
+  id: CarId;
+  name: string;
+  /** Garage description, e.g. "Hot hatchback". */
+  kind: string;
+  drivetrain: Drivetrain;
+  /** Body size without mirrors (m), wheel layout (m), mass (kg), peak power (kW), engine cylinders. */
+  length: number; width: number; height: number;
+  wheelbase: number; trackFront: number; trackRear: number; wheelRadius: number;
+  mass: number; powerKw: number; cylinders: number;
+  /** Manifest ids of the drivable model and the traffic model (null: never in traffic). */
+  model: string;
+  trafficModel: string | null;
+  /** Share of traffic (0 = never). */
+  trafficWeight: number;
+}
+
+/** One traffic car as drawn this frame. Pooled: read during the frame, don't keep references. */
+export interface TrafficCarView {
+  id: number;
+  car: CarId;
+  /** Paint colour, sRGB hex (0xrrggbb). */
+  paint: number;
+  /** Model origin (ground, between the axles) and orientation. */
+  position: Vector3;
+  quaternion: Quaternion;
+  speed: number;          // m/s along the car's +Z
+  steer: number;          // front wheel angle (rad), + = turning right
+  wheelSpin: number;      // accumulated wheel rotation (rad), + = rolling forward
+  brake: boolean;
+  indicator: -1 | 0 | 1;  // -1 left, 0 off, 1 right
+  hazard: boolean;
+  headlights: boolean;
+  parked: boolean;
+}
+
+/** src/traffic/traffic.ts: createTraffic(ctx) (Task 17a). */
+export interface TrafficSystem extends GameSystem {
+  /** Cars currently simulated (moving and parked). */
+  readonly cars: readonly TrafficCarView[];
+  setDensity(d: TrafficDensity): void;
+  /** While a timed route runs: no traffic spawns on or turns onto roads within 25 m of `path`; cars already on it ahead of the player leave once out of sight. null ends it. */
+  setRouteClear(path: [number, number, number][] | null): void;
+  /** Contacts between the player's car and traffic. main.ts calls this after every physics step. */
+  collide(sim: VehicleSim, dt: number): void;
+  /** Show the see-through ghost car at this pose, or hide it (null). */
+  setGhost(view: TrafficCarView | null): void;
+  /** Remove moving traffic and repopulate around the player (after fast travel or a teleport). */
+  reset(): void;
+}
+
+/** src/traffic/visuals.ts: createTrafficVisuals(ctx) (Task 17b), used by the traffic system. */
+export interface TrafficVisuals {
+  /** Draw these cars and the ghost this frame (detail levels by distance to ctx.camera, wheels, lights). */
+  sync(ctx: GameContext, cars: readonly TrafficCarView[], ghost: TrafficCarView | null): void;
+  applySettings(ctx: GameContext): void;
+  /** Draw calls and triangles submitted by traffic last frame (performance overlay and budgets). */
+  readonly stats: { cars: number; drawCalls: number; triangles: number };
   dispose(): void;
 }
 

@@ -601,7 +601,7 @@
     12,
     20
    ],
-   "note": "deck top at y=-0.06 (the road ribbon drawn by the runtime sits 6 cm above it), parapets built in at x=\u00b14.25, arch spans z -10..10 hanging down to y=-12; placed along the road every 20 m"
+   "note": "deck top at y=-0.06 (the road ribbon drawn by the runtime sits 6 cm above it), parapets built in at x=±4.25, arch spans z -10..10 hanging down to y=-12; placed along the road every 20 m"
   },
   "viaduct_pier_10m": {
    "by": "T6a",
@@ -1042,6 +1042,86 @@
     3
    ],
    "source": "polyhaven:concrete_road_barrier"
+  },
+  "pica_sprint": {
+   "by": "T16a",
+   "category": "car",
+   "size": [
+    1.8,
+    1.43,
+    4.1
+   ],
+   "source": "blender"
+  },
+  "pica_sprint_traffic": {
+   "by": "T16a",
+   "category": "car",
+   "size": [
+    1.8,
+    1.43,
+    4.1
+   ],
+   "source": "blender"
+  },
+  "varne_touring": {
+   "by": "T16b",
+   "category": "car",
+   "size": [
+    1.87,
+    1.47,
+    4.85
+   ],
+   "source": "blender"
+  },
+  "varne_touring_traffic": {
+   "by": "T16b",
+   "category": "car",
+   "size": [
+    1.87,
+    1.47,
+    4.85
+   ],
+   "source": "blender"
+  },
+  "gams_4x4": {
+   "by": "T16c",
+   "category": "car",
+   "size": [
+    1.92,
+    1.9,
+    4.45
+   ],
+   "source": "blender"
+  },
+  "gams_4x4_traffic": {
+   "by": "T16c",
+   "category": "car",
+   "size": [
+    1.92,
+    1.9,
+    4.45
+   ],
+   "source": "blender"
+  },
+  "alcina_1600": {
+   "by": "T16d",
+   "category": "car",
+   "size": [
+    1.58,
+    1.31,
+    4.08
+   ],
+   "source": "blender"
+  },
+  "alcina_1600_traffic": {
+   "by": "T16d",
+   "category": "car",
+   "size": [
+    1.58,
+    1.31,
+    4.08
+   ],
+   "source": "blender"
   }
  },
  "places": [

@@ -9,16 +9,18 @@
  * (environment first) -> gameplay/HUD/audio -> prerender -> pipeline.render -> resolution.update.
  */
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
+import { CARS } from './core/cars';
 import type {
   AudioSystem, Autopilot, BenchmarkResult, BenchmarkRun, CameraMode, CameraRig, CarVisual, GameContext, GameSystem,
   Gameplay, Input, InputState, LightingPresetId, PresetId, QualityPreset, RenderPipeline, ResolutionController,
+  CarId, CarSpec, TrafficDensity, TrafficSystem,
   TarnwaldDebug, UI, UIDeps, VehicleInput, VehicleSim,
 } from './core/contracts';
 import { createEventBus } from './core/events';
 import { createSettingsStore } from './app/settings';
 import { createAssetLoader } from './core/assets';
 import * as F from './app/fallbacks';
-import { DATA_BASE, MAX_FRAME_DT, MAX_PHYSICS_STEPS, PARAMS, PHYSICS_DT, TEST_MODE } from './core/config';
+import { DATA_BASE, DEFAULT_SETTINGS, MAX_FRAME_DT, MAX_PHYSICS_STEPS, PARAMS, PHYSICS_DT, TEST_MODE } from './core/config';
 
 const failures: string[] = [];
 const frameWaiters: { frame: number; resolve: () => void }[] = [];
@@ -70,6 +72,16 @@ function guard(name: string, fn: () => void) {
   }
 }
 
+/** The physics spec for a car, if its spec exists yet (src/vehicle/spec.ts exports CAR_SPECS from Task 18a). */
+async function carSpec(id: CarId): Promise<CarSpec | undefined> {
+  try {
+    const m = (await import('./vehicle/spec')) as { CAR_SPECS?: Partial<Record<CarId, CarSpec>> };
+    return m.CAR_SPECS?.[id];
+  } catch {
+    return undefined;
+  }
+}
+
 /** What survives a reload when a new version of the published game goes live (the host's claude.hot API). */
 interface HotState { x?: number; z?: number; heading?: number }
 type HotApi = { ready?: (start: (d: HotState) => void) => void; snapshot?: (get: () => HotState) => void; data?: HotState };
@@ -82,7 +94,8 @@ async function boot(resume: HotState = {}) {
 
   const renderer = await attempt('renderer', async () => (await import('./render/renderer')).createRenderer(canvas), () => F.fallbackRenderer(canvas));
   const caps = await attempt('capabilities', async () => (await import('./render/capabilities')).probeCapabilities(renderer, canvas), () => F.fallbackCaps(renderer, canvas));
-  const quality = await attempt('quality', () => import('./render/quality'), () => ({ PRESETS: F.FALLBACK_PRESETS, choosePreset: () => 'medium' as PresetId }));
+  type QualityModule = { PRESETS: Record<PresetId, QualityPreset>; choosePreset: (c: GameContext['caps']) => PresetId };
+  const quality = await attempt<QualityModule>('quality', () => import('./render/quality'), () => ({ PRESETS: F.FALLBACK_PRESETS, choosePreset: () => 'medium' as PresetId }));
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(settings.value.fov, Math.max(1, canvas.clientWidth) / Math.max(1, canvas.clientHeight), 0.1, 40000);
@@ -161,7 +174,7 @@ async function boot(resume: HotState = {}) {
     step(0.78, 'Preparing the car');
     const sim: VehicleSim = await attempt('vehicle', async () => {
       const m = await import('./vehicle/sim');
-      return m.createVehicleSim(ctx.world, ctx.colliders);
+      return m.createVehicleSim(ctx.world, ctx.colliders, await carSpec(settings.value.car));
     }, () => F.fallbackSim(ctx.world));
     ctx.vehicle = sim.state;
     sim.setAssists(settings.value.assists);
@@ -185,7 +198,10 @@ async function boot(resume: HotState = {}) {
     gameplay = await attempt('gameplay', async () => (await import('./gameplay/gameplay')).createGameplay(ctx, sim), () => F.fallbackGameplay());
     const gp = gameplay;
     const resolution: ResolutionController = await attempt('resolution', async () => (await import('./render/resolution')).createResolutionController(ctx, pipe), () => F.fallbackResolution());
-    for (const s of [carVis, rig, audio, gp]) systems.push(s);
+    const traffic: TrafficSystem = await attempt('traffic', async () => (await import('./traffic/traffic')).createTraffic(ctx), () => F.fallbackTraffic());
+    // Tests run without traffic unless they ask for it (?traffic=light|normal).
+    traffic.setDensity(TEST_MODE ? ((PARAMS.get('traffic') as TrafficDensity | null) ?? 'off') : settings.value.traffic);
+    for (const s of [carVis, rig, audio, gp, traffic]) systems.push(s);
 
     step(0.86, 'Drawing the map');
     await attempt('ui.worldReady', () => ui.worldReady(ctx), () => undefined);
@@ -241,7 +257,12 @@ async function boot(resume: HotState = {}) {
         ctx.env.setLighting(v.lighting).then(() => { events.emit('lighting:changed', { preset: v.lighting }); applyAll(); }, (e) => console.error(e));
       } else if (key === 'assists') sim.setAssists(v.assists);
       else if (key === 'transmission') sim.setTransmission(v.transmission);
-      else if (key === 'paint') carVis.setPaint(v.paint);
+      else if (key === 'paint') {
+        carVis.setPaint(v.paint);
+        if (v.paintByCar[v.car] !== v.paint) settings.set('paintByCar', { ...v.paintByCar, [v.car]: v.paint });
+      } else if (key === 'car') swapCar(v.car);
+      else if (key === 'traffic') guard('traffic', () => traffic.setDensity(v.traffic));
+      else if (key === 'paintByCar' || key === 'ghost' || key === 'showPerf' || key === 'units') { /* read where used */ }
       else if (key === 'camera') rig.setMode(v.camera);
       else if (key === 'resolution') {
         if (typeof v.resolution === 'number') pipe.setRenderScale(v.resolution);
@@ -259,12 +280,43 @@ async function boot(resume: HotState = {}) {
       if (prev === 'map' && m !== 'map') ui.closeMap();
       if (m === 'photo') { rig.setMode('photo'); ui.setPhotoMode(true); events.emit('photo:enter', {}); }
       if (prev === 'photo' && m !== 'photo') { rig.setMode(settings.value.camera); ui.setPhotoMode(false); }
+      if (m === 'garage') { rig.setMode('cinematic'); ui.openGarage?.(); }
+      if (prev === 'garage' && m !== 'garage') { ui.closeGarage?.(); rig.setMode(settings.value.camera); }
     };
+    // Garage: the car stands still while the camera circles it; a car chosen there is swapped in place.
+    let swapping: Promise<void> = Promise.resolve();
+    const swapCar = (id: CarId) => {
+      swapping = swapping.then(async () => {
+        const spec = await carSpec(id);
+        if (!spec || !sim.setSpec) {
+          events.emit('toast', { text: `The ${CARS[id]?.name ?? id} isn't ready yet`, kind: 'warning' });
+          return;
+        }
+        sim.setSpec(spec);
+        sim.setAssists(settings.value.assists);
+        sim.setTransmission(settings.value.transmission);
+        await carVis.setCar?.(spec);
+        audio.setCar?.(spec);
+        const paint = settings.value.paintByCar[id] ?? DEFAULT_SETTINGS.paint;
+        if (paint !== settings.value.paint) settings.set('paint', paint);
+        else carVis.setPaint(paint);
+        events.emit('car:changed', { id });
+      }).catch((e) => console.error('[tarnwald] car swap failed', e));
+    };
+    events.on('garage:open', () => { if (ctx.mode === 'paused' || ctx.mode === 'drive') setMode('garage'); });
+    events.on('garage:close', () => { if (ctx.mode === 'garage') setMode('drive'); });
+    // Timed routes stay clear of new traffic while they run (design addendum).
+    events.on('challenge:start', ({ id }) => {
+      const r = ctx.world.challenges.routes.find((q) => q.id === id);
+      guard('traffic', () => traffic.setRouteClear(r ? r.path : null));
+    });
+    events.on('challenge:finish', () => guard('traffic', () => traffic.setRouteClear(null)));
+    events.on('challenge:fail', () => guard('traffic', () => traffic.setRouteClear(null)));
     events.on('state:resume', () => { if (ctx.mode === 'paused') setMode('drive'); });
     events.on('map:close', () => { if (ctx.mode === 'map') setMode('drive'); });
     events.on('photo:exit', () => { if (ctx.mode === 'photo') setMode('drive'); });
     events.on('camera:mode', ({ mode }) => { if (rig.mode !== mode && mode !== 'photo') rig.setMode(mode as CameraMode); });
-    events.on('fasttravel', (e) => { sim.teleport(e.x, e.z, e.heading); resolution.reset(); if (ctx.mode === 'map') setMode('drive'); });
+    events.on('fasttravel', (e) => { sim.teleport(e.x, e.z, e.heading); guard('traffic', () => traffic.reset()); resolution.reset(); if (ctx.mode === 'map') setMode('drive'); });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         audio.suspend();
@@ -272,9 +324,9 @@ async function boot(resume: HotState = {}) {
       }
     });
 
-    debug.teleport = (x, z, h) => { sim.teleport(x, z, h); resolution.reset(); };
+    debug.teleport = (x, z, h) => { sim.teleport(x, z, h); guard('traffic', () => traffic.reset()); resolution.reset(); };
     debug.setMode = setMode;
-    Object.assign(debug, { sim, car: carVis, rig, systems, autopilot, gameplay: gp, ui, pipeline: pipe, resolution, input });
+    Object.assign(debug, { sim, car: carVis, rig, systems, autopilot, gameplay: gp, ui, pipeline: pipe, resolution, input, traffic, swapCar });
 
     // Title or straight to driving (tests).
     const startDrive = () => {
@@ -321,6 +373,7 @@ async function boot(resume: HotState = {}) {
         let n = 0;
         while (acc >= PHYSICS_DT && n < MAX_PHYSICS_STEPS) {
           guard('vehicle', () => sim.step(PHYSICS_DT, vin));
+          guard('traffic', () => traffic.collide(sim, PHYSICS_DT));
           acc -= PHYSICS_DT;
           ctx.time.simTime += PHYSICS_DT;
           n++;
@@ -349,6 +402,7 @@ async function boot(resume: HotState = {}) {
       }
       camera.updateMatrixWorld();
 
+      guard('traffic', () => traffic.setGhost(settings.value.ghost ? gp.ghost ?? null : null));
       for (const s of systems) if (s.update) guard(s.name, () => s.update!(ctx));
       if (ctx.mode === 'drive') guard('gameplay', () => gp.updateGameplay(ctx, sim.state));
       guard('ui', () => ui.updateHud(ctx, sim.state));
@@ -377,6 +431,8 @@ async function boot(resume: HotState = {}) {
         if (inp.map || inp.pause) setMode('drive');
       } else if (ctx.mode === 'photo') {
         if (inp.photo || inp.pause) setMode('drive');
+      } else if (ctx.mode === 'garage') {
+        if (inp.pause) setMode('drive');
       }
       if (inp.perf) settings.set('showPerf', !settings.value.showPerf);
     }
