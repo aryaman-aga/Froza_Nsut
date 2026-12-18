@@ -15,7 +15,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
       output: {
-        manualChunks: (id) => (id.includes('node_modules') ? 'vendor' : undefined),
+        manualChunks: (id: string) => (id.includes('node_modules') ? 'vendor' : undefined),
       },
     },
   },

@@ -40,6 +40,15 @@ export function mergeManifest({ strict = false, quiet = false } = {}) {
     }
   }
 
+  // Catalog sizes for every id (built or not): the runtime draws placeholder boxes for unbuilt ids.
+  const catalogPath = join(ROOT, 'tools', 'assets', 'catalog.json');
+  out.catalog = {};
+  if (existsSync(catalogPath)) {
+    for (const [id, c] of Object.entries(JSON.parse(readFileSync(catalogPath, 'utf8')).models)) {
+      out.catalog[id] = { size: c.size, category: c.category };
+    }
+  }
+
   const refs = new Set();
   for (const m of Object.values(out.models)) {
     refs.add(m.file);

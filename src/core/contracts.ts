@@ -173,6 +173,8 @@ export interface Manifest {
   textures: Record<string, string>;
   sky: Partial<Record<LightingPresetId, SkyEntry>>;
   files: Record<string, { bytes: number }>;
+  /** Every catalog id (built or not) with its nominal size [w, h, d]: the runtime draws a placeholder box for unbuilt ids. */
+  catalog?: Record<string, { size: [number, number, number]; category: ModelEntry['category'] }>;
 }
 
 export interface DataImage {
@@ -405,6 +407,37 @@ export interface RenderStats {
   preset: PresetId;
 }
 
+export interface ResolutionController {
+  /** Feed the last frame's duration (ms, from requestAnimationFrame timestamps). Adjusts the pipeline's render scale. */
+  update(frameMs: number): void;
+  /** Current per-axis scale. */
+  readonly scale: number;
+  /** Target frame time in ms (from settings.targetFps / caps.refreshHz). */
+  readonly targetMs: number;
+  /** Forget history (after resize, preset change, teleport, pause). */
+  reset(): void;
+  applySettings(ctx: GameContext): void;
+}
+
+export interface BenchmarkResult {
+  seconds: number;
+  frames: number;
+  avgFps: number;
+  low1Fps: number;          // 1 % low
+  avgScale: number;         // average per-axis render scale held
+  renderWidth: number;      // average render resolution
+  renderHeight: number;
+  preset: PresetId;
+  gpu: string;
+}
+
+/** A running benchmark (from settings). main.ts calls update() every frame until it returns true. */
+export interface BenchmarkRun {
+  /** Sets the camera pose for this frame and records frameMs; returns true when finished. */
+  update(ctx: GameContext, frameMs: number): boolean;
+  result(): BenchmarkResult;
+}
+
 export interface RenderPipeline {
   render(ctx: GameContext): void;
   /** Fraction of native pixels per axis (0.5..1). */
@@ -512,6 +545,14 @@ export interface VehicleState {
   odometer: number;
 }
 
+export interface Autopilot {
+  /** Steering/throttle/brake to follow `path` (flat x,y,z triples or [x,y,z][]) at up to `maxSpeed` m/s. */
+  drive(state: VehicleState, path: Float32Array | [number, number, number][], maxSpeed?: number): VehicleInput;
+  /** Arc-length progress (m) along the current path. */
+  readonly progress: number;
+  reset(): void;
+}
+
 export interface CarSpec {
   name: string;
   mass: number;
@@ -617,7 +658,20 @@ export interface Gameplay extends GameSystem {
   readonly active: { id: string; name: string; time: number; checkpoint: number; total: number; next: { x: number; y: number; z: number } | null } | null;
 }
 
+export interface UIDeps {
+  /** Render statistics for the performance overlay. */
+  getStats: () => RenderStats;
+  /** Run the 60-second benchmark (from settings). Resolves with the result; UI shows it. */
+  runBenchmark: () => Promise<BenchmarkResult>;
+  /** Paint choices for the settings menu (from the car visual), filled once the car has loaded. */
+  paints: () => { id: string; name: string; color: string }[];
+  /** Gameplay (null until loaded or if it failed). */
+  gameplay: () => Gameplay | null;
+}
+
 export interface UI {
+  /** Called once when world, gameplay and car are loaded (map image, minimap, region labels). */
+  worldReady(ctx: GameContext): Promise<void>;
   setLoading(progress: number, step: string, bytes?: { loaded: number; total: number }): void;
   showError(message: string, retry?: () => void): void;
   showTitle(onDrive: () => void): void;
@@ -631,4 +685,24 @@ export interface UI {
   setPhotoMode(on: boolean): void;
   readonly isMenuOpen: boolean;
   dispose(): void;
+}
+
+/** window.__tarnwald (debug and headless-test hooks; builders may add fields, never remove). */
+export interface TarnwaldDebug {
+  ready: boolean;
+  error: string | null;
+  /** Names of systems that failed to load and run on fallbacks. */
+  failures: string[];
+  ctx: GameContext | null;
+  /** Freeze the camera at a pose (until clearCamera). */
+  setCamera(x: number, y: number, z: number, tx: number, ty: number, tz: number): void;
+  clearCamera(): void;
+  teleport(x: number, z: number, heading: number): void;
+  setMode(mode: GameContext['mode']): void;
+  stats(): RenderStats | null;
+  /** Resolves after n more frames have been rendered. */
+  waitFrames(n: number): Promise<void>;
+  scenarios: Record<string, (ctx: GameContext) => void | Promise<void>>;
+  scenario(name: string): Promise<void>;
+  [key: string]: unknown;
 }

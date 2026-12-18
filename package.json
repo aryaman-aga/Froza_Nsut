@@ -10,7 +10,9 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "smoke": "node tools/test/smoke.mjs"
+    "smoke": "node tools/test/smoke.mjs",
+    "prebuild": "node tools/assets/merge_manifest.mjs",
+    "predev": "node tools/assets/merge_manifest.mjs"
   },
   "dependencies": {
     "n8ao": "^2.1.2",
