@@ -244,6 +244,12 @@ export async function createWater(ctx: GameContext): Promise<GameSystem> {
       vcam.lookAt(target);
       vcam.near = cam.near;
       vcam.far = cam.far;
+      const pc = cam as PerspectiveCamera;
+      if (pc.isPerspectiveCamera) { vcam.fov = pc.fov; vcam.aspect = pc.aspect; vcam.zoom = pc.zoom; }
+      // With a reversed depth buffer three flags each camera once and rebuilds its projection from fov/near/far,
+      // which would wipe the copied matrix and the oblique clip below. Match the flag first.
+      const rev = (cam as unknown as { reversedDepth?: boolean }).reversedDepth === true;
+      (vcam as unknown as { _reversedDepth: boolean })._reversedDepth = rev;
       vcam.updateMatrixWorld();
       vcam.projectionMatrix.copy(cam.projectionMatrix);
       // Texture matrix (before the oblique clip: only the z row changes).
@@ -253,12 +259,21 @@ export async function createWater(ctx: GameContext): Promise<GameSystem> {
       plane.setFromNormalAndCoplanarPoint(normal, target.set(0, level, 0)).applyMatrix4(vcam.matrixWorldInverse);
       clipPlane.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
       const pm = vcam.projectionMatrix.elements;
-      q.x = (Math.sign(clipPlane.x) + pm[8]) / pm[0];
-      q.y = (Math.sign(clipPlane.y) + pm[9]) / pm[5];
-      q.z = -1;
-      q.w = (1 + pm[10]) / pm[14];
-      clipPlane.multiplyScalar(2 / clipPlane.dot(q));
-      pm[2] = clipPlane.x; pm[6] = clipPlane.y; pm[10] = clipPlane.z + 1 - 0.003; pm[14] = clipPlane.w;
+      if (rev) {
+        // Reversed depth (z_ndc 1 at near, 0 at far): near plane is w − z_clip = 0. Row 3 becomes row4 − a·C, with a
+        // chosen so the far plane still passes through the far frustum corner opposite the clip plane.
+        vcam.projectionMatrixInverse.copy(vcam.projectionMatrix).invert();
+        q.set(Math.sign(clipPlane.x), Math.sign(clipPlane.y), 0, 1).applyMatrix4(vcam.projectionMatrixInverse);
+        const a = -q.z / clipPlane.dot(q);
+        pm[2] = -a * clipPlane.x; pm[6] = -a * clipPlane.y; pm[10] = -1 - a * clipPlane.z; pm[14] = -a * clipPlane.w;
+      } else {
+        q.x = (Math.sign(clipPlane.x) + pm[8]) / pm[0];
+        q.y = (Math.sign(clipPlane.y) + pm[9]) / pm[5];
+        q.z = -1;
+        q.w = (1 + pm[10]) / pm[14];
+        clipPlane.multiplyScalar(2 / clipPlane.dot(q));
+        pm[2] = clipPlane.x; pm[6] = clipPlane.y; pm[10] = clipPlane.z + 1 - 0.003; pm[14] = clipPlane.w;
+      }
       vcam.projectionMatrixInverse.copy(vcam.projectionMatrix).invert();
       vcam.layers.mask = cam.layers.mask;
 
