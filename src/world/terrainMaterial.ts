@@ -184,9 +184,14 @@ vec4 sampleTop(highp sampler2DArray s, vec2 uv, float layer, vec2 gx, vec2 gy) {
 float farWeights(vec3 wp, vec3 N, vec4 nzA, vec4 nzB, inout float w[8]) {
   float slope = 1.0 - N.y;
   float hn = wp.y + (nzB.r - 0.5) * 260.0 + (nzA.g - 0.5) * 60.0;
-  float rock = smoothstep(0.24, 0.36, slope + (nzA.r - 0.5) * 0.08);
-  float snow = smoothstep(1380.0, 1620.0, hn) * (1.0 - rock * 0.75) + smoothstep(1900.0, 2100.0, hn) * rock * 0.6;
-  float scree = (1.0 - rock) * smoothstep(0.14, 0.24, slope) * smoothstep(900.0, 1500.0, hn) * (1.0 - snow);
+  // Matched to the core's baked splat statistics above 1600 m (about 60 % rock, 30 % snow, 10 % scree):
+  // summer snow lies in patches on gentler high ground, the rest is bare rock.
+  float alpine = smoothstep(1250.0, 1550.0, hn);
+  float rock = max(smoothstep(0.24, 0.36, slope + (nzA.r - 0.5) * 0.08), alpine * 0.7);
+  float snow = smoothstep(1500.0, 1800.0, hn) * (1.0 - smoothstep(0.25, 0.5, slope))
+             * smoothstep(0.4, 0.6, nzB.r * 0.6 + nzA.g * 0.4 + (hn - 2000.0) / 2000.0);
+  rock *= 1.0 - snow;
+  float scree = max(1.0 - rock - snow, 0.0) * smoothstep(0.14, 0.24, slope) * smoothstep(900.0, 1500.0, hn);
   float forest = (1.0 - smoothstep(1380.0, 1620.0, hn)) * (1.0 - smoothstep(0.30, 0.42, slope)) * smoothstep(0.32, 0.55, nzB.g + 0.15);
   float rest = max(0.0, 1.0 - rock - snow - scree);
   w[0] = rest * (1.0 - forest); w[1] = rest * forest; w[2] = rock; w[3] = scree; w[4] = snow;
