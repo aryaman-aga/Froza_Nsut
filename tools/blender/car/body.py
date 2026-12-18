@@ -32,6 +32,7 @@ ARCH_R = 0.378
 # and plan-view superellipse exponents (front, rear) for the end rounding.
 # ----------------------------------------------------------------------------------------------
 ZF0, ZR0 = 1.88, -1.86          # end-rounding starts
+FRONT_SQUARE = 0.8              # added to every rail's front superellipse exponent: squarer nose corners
 
 LOWER_RAILS = [
     # R0 bottom centre
@@ -99,6 +100,7 @@ def lower_keys(Zc, t_front, t_rear, rails=LOWER_RAILS):
                 xk.insert(0, (Z_REAR, xk[0][1] - 0.03))
         x = pchip(xk)(Zc) if len(xk) > 1 else np.full(ns, xk[0][1])
         pf, pr = r["p"]
+        pf += FRONT_SQUARE
         ef = np.where(t_front > 0, (1 - np.clip(t_front, 0, 1) ** pf) ** (1 / pf), 1.0)
         er = np.where(t_rear > 0, (1 - np.clip(t_rear, 0, 1) ** pr) ** (1 / pr), 1.0)
         K[:, k, 0] = x * ef * er
