@@ -135,6 +135,30 @@ struct TerrainSurface { vec3 albedo; float roughness; float ao; vec3 normal; };
 // Tileable value noise texture (R coarse, G finer octave, B blue noise, A cellular); p in texture repeats.
 vec4 tNoise(vec2 p) { return texture(tTerrainNoise, p); }
 
+// Cubic B-spline filtered lookup (4 bilinear taps). Bilinear splat weights pushed through the sharp height blend
+// draw the 4 m texel grid as stair-steps; the B-spline's C2 surface gives round, organic boundaries instead.
+// gx/gy: derivatives of the unwarped lookup (keeps mip selection stable under the domain warp).
+vec4 splatLookup(sampler2D s, vec2 uv, vec2 gx, vec2 gy) {
+#ifdef TERRAIN_SPLAT_BICUBIC
+  vec2 ts = vec2(textureSize(s, 0));
+  vec2 p = uv * ts - 0.5;
+  vec2 i = floor(p);
+  vec2 f = p - i;
+  vec2 f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0;
+  vec2 w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;
+  vec2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0;
+  vec2 w3 = f3 / 6.0;
+  vec2 g0 = w0 + w1, g1 = w2 + w3;
+  vec2 h0 = (i - 0.5 + w1 / g0) / ts;
+  vec2 h1 = (i + 1.5 + w3 / g1) / ts;
+  return g0.y * (g0.x * textureGrad(s, h0, gx, gy) + g1.x * textureGrad(s, vec2(h1.x, h0.y), gx, gy))
+       + g1.y * (g0.x * textureGrad(s, vec2(h0.x, h1.y), gx, gy) + g1.x * textureGrad(s, h1, gx, gy));
+#else
+  return textureGrad(s, uv, gx, gy);
+#endif
+}
+
 // Whiteout-blended detail normal for the top (xz) projection: tangent +X, green (image top) = -Z.
 vec3 topDetailNormal(vec3 N, vec3 tn) {
   return vec3(N.x + tn.x, abs(tn.z) * N.y, N.z - tn.y);
@@ -155,6 +179,21 @@ vec4 sampleTop(highp sampler2DArray s, vec2 uv, float layer, vec2 gx, vec2 gy) {
 #endif
 }
 
+// Procedural layer weights for the far ring (no splat data there): rock by slope, snow and scree by altitude,
+// forest below the treeline. Also blended into the core's last few hundred metres so the seam doesn't show.
+float farWeights(vec3 wp, vec3 N, vec4 nzA, vec4 nzB, inout float w[8]) {
+  float slope = 1.0 - N.y;
+  float hn = wp.y + (nzB.r - 0.5) * 260.0 + (nzA.g - 0.5) * 60.0;
+  float rock = smoothstep(0.24, 0.36, slope + (nzA.r - 0.5) * 0.08);
+  float snow = smoothstep(1380.0, 1620.0, hn) * (1.0 - rock * 0.75) + smoothstep(1900.0, 2100.0, hn) * rock * 0.6;
+  float scree = (1.0 - rock) * smoothstep(0.14, 0.24, slope) * smoothstep(900.0, 1500.0, hn) * (1.0 - snow);
+  float forest = (1.0 - smoothstep(1380.0, 1620.0, hn)) * (1.0 - smoothstep(0.30, 0.42, slope)) * smoothstep(0.32, 0.55, nzB.g + 0.15);
+  float rest = max(0.0, 1.0 - rock - snow - scree);
+  w[0] = rest * (1.0 - forest); w[1] = rest * forest; w[2] = rock; w[3] = scree; w[4] = snow;
+  w[5] = 0.0; w[6] = 0.0; w[7] = 0.0;
+  return forest;
+}
+
 TerrainSurface terrainSurface(vec3 wp) {
   TerrainSurface S;
   vec2 xz = wp.xz;
@@ -169,27 +208,50 @@ TerrainSurface terrainSurface(vec3 wp) {
   float w[8];
   float forest; float wet; float macroVar;
 #ifdef TERRAIN_FAR
-  float slope = 1.0 - N.y;
-  float hn = wp.y + (nzB.r - 0.5) * 260.0 + (nzA.g - 0.5) * 60.0;
-  float rock = smoothstep(0.24, 0.36, slope + (nzA.r - 0.5) * 0.08);
-  float snow = smoothstep(1380.0, 1620.0, hn) * (1.0 - rock * 0.75) + smoothstep(1900.0, 2100.0, hn) * rock * 0.6;
-  float scree = (1.0 - rock) * smoothstep(0.14, 0.24, slope) * smoothstep(900.0, 1500.0, hn) * (1.0 - snow);
-  forest = (1.0 - smoothstep(1380.0, 1620.0, hn)) * (1.0 - smoothstep(0.30, 0.42, slope)) * smoothstep(0.32, 0.55, nzB.g + 0.15);
-  float rest = max(0.0, 1.0 - rock - snow - scree);
-  w[0] = rest * (1.0 - forest); w[1] = rest * forest; w[2] = rock; w[3] = scree; w[4] = snow;
-  w[5] = 0.0; w[6] = 0.0; w[7] = 0.0;
+  forest = farWeights(wp, N, nzA, nzB, w);
   wet = 0.0;
   macroVar = nzB.r;
 #else
   // Domain-warp the 4 m splat lookup a little so layer boundaries aren't bilinear blobs.
-  vec2 warp = (vec2(nzA.g, nzA.a) - 0.5) * (uMapInfo.z * 1.6) + (vec2(tNoise(xz * (1.0 / 13.0)).rg) - 0.5) * (uMapInfo.z * 0.6);
-  vec2 mapUv = (xz + warp - uMapInfo.x) / uMapInfo.y;
-  vec4 s0 = texture(tSplat0, mapUv);
-  vec4 s1 = texture(tSplat1, mapUv);
-  vec4 mk = texture(tMasks, (xz - uMapInfo.x) / uMapInfo.y);
+  // Domain warp in three octaves (features ~30 m / 8 m / 2.5 m; amplitude about half the feature size, so edges
+  // wander organically instead of dithering). Noise channel scales: R features ≈ repeat/8.5, G ≈ repeat/15;
+  // B is per-texel white noise and A is fine cellular, so neither is used for warps.
+  vec2 warp = (tNoise(xz * (1.0 / 256.0) + 0.11).rg - 0.5) * 16.0
+            + (tNoise(xz * (1.0 / 68.0) + 0.37).rg - 0.5) * 6.0
+            + (tNoise(xz * (1.0 / 21.0) + 0.73).rg - 0.5) * 2.0;
+  vec2 baseUv = (xz - uMapInfo.x) / uMapInfo.y;
+  vec2 mapUv = baseUv + warp / uMapInfo.y;
+  vec2 mgx = dFdx(baseUv), mgy = dFdy(baseUv);
+  vec4 s0 = splatLookup(tSplat0, mapUv, mgx, mgy);
+  vec4 s1 = splatLookup(tSplat1, mapUv, mgx, mgy);
+  // Masks share the warped B-spline lookup: forest (R) drives the far canopy tint, whose edges would otherwise show
+  // the texel staircase from a distance.
+  vec4 mk = splatLookup(tMasks, mapUv, mgx, mgy);
   w[0] = s0.r; w[1] = s0.g; w[2] = s0.b; w[3] = s0.a;
   w[4] = s1.r; w[5] = s1.g; w[6] = s1.b; w[7] = s1.a;
   forest = mk.r; wet = mk.g; macroVar = mk.b;
+  // Last ~600 m of the core fade into the far ring's procedural weights (no straight seam at the core edge).
+  {
+    vec2 e2 = min(xz - uMapInfo.x, uMapInfo.x + uMapInfo.y - xz);
+    float edgeT = 1.0 - smoothstep(0.0, 600.0, min(e2.x, e2.y) + (nzB.g - 0.5) * 300.0);
+    if (edgeT > 0.0) {
+      float wf[8];
+      float ff = farWeights(wp, N, nzA, nzB, wf);
+      for (int i = 0; i < 8; i++) w[i] = mix(w[i], wf[i], edgeT);
+      forest = mix(forest, ff, edgeT);
+    }
+  }
+  // Ragged, layer-specific edges: perturb each weight only inside transitions (w·(1-w) is 0 in pure regions),
+  // with fine noise (~3 m and ~1 m features), so boundaries break into patches and fingers like real ground.
+  {
+    vec2 nC = tNoise(xz * (1.0 / 25.0) + 0.21).rg - 0.5;   // ~3 m features
+    vec2 nD = tNoise(xz * (1.0 / 8.5) + 0.59).rg - 0.5;    // ~1 m features
+    vec2 nE = tNoise(xz * (1.0 / 31.0) + 0.83).rg - 0.5;
+    float jit[8];
+    jit[0] = nC.x + nD.y * 0.5; jit[1] = nC.y + nD.x * 0.5; jit[2] = nE.x + nD.x * 0.5; jit[3] = nE.y - nD.y * 0.5;
+    jit[4] = -nC.x + nD.x * 0.5; jit[5] = -nC.y - nD.y * 0.5; jit[6] = -nE.x + nD.y * 0.5; jit[7] = -nE.y - nD.x * 0.5;
+    for (int i = 0; i < 8; i++) w[i] = max(w[i] + jit[i] * w[i] * (1.0 - w[i]) * 2.4, 0.0);
+  }
 #endif
 
   // ---- top-K layers (continuous: subtract the (K+1)-th weight) -----------------------------------
@@ -249,6 +311,7 @@ TerrainSurface terrainSurface(vec3 wp) {
     vec2 uv = xz * tile;
     vec2 gx = dX * tile, gy = dY * tile;
     vec4 alb; vec3 tn; vec3 arm;
+    vec2 muv = uv; vec2 mgx2 = gx, mgy2 = gy; // projection used for the macro (large-scale) sample
     if (kw[k] <= 0.0) continue;
 #if defined(TERRAIN_TRIPLANAR) && !defined(TERRAIN_FAR)
     if (li == 2 && steep > 0.0) {
@@ -284,6 +347,13 @@ TerrainSurface terrainSurface(vec3 wp) {
       }
       float wsum = (triW.y > 0.02 ? triW.y : 0.0) + (triW.x > 0.02 ? triW.x : 0.0) + (triW.z > 0.02 ? triW.z : 0.0);
       alb = aT / wsum; tn = nT; arm = rT / wsum;
+      if (triW.x > triW.y && triW.x >= triW.z) {
+        float sx = N.x < 0.0 ? -1.0 : 1.0;
+        muv = vec2(-sx * wp.z, -wp.y) * tile; mgx2 = vec2(-sx * dPx.z, -dPx.y) * tile; mgy2 = vec2(-sx * dPy.z, -dPy.y) * tile;
+      } else if (triW.z > triW.y) {
+        float sz = N.z < 0.0 ? -1.0 : 1.0;
+        muv = vec2(sz * wp.x, -wp.y) * tile; mgx2 = vec2(sz * dPx.x, -dPx.y) * tile; mgy2 = vec2(sz * dPy.x, -dPy.y) * tile;
+      }
       normalK[k] = normalize(tn);
     } else
 #endif
@@ -299,6 +369,18 @@ TerrainSurface terrainSurface(vec3 wp) {
       arm = sampleTop(tLayerArm, uv, layer, gx, gy).xyz;
 #endif
     }
+#ifdef TERRAIN_ANTITILE
+    // Two-scale blend: the same layer ~7x larger modulates brightness, so repeats vanish and big surfaces
+    // (cliff faces, scree fields) get large-scale light and dark patches like real ground.
+    {
+      const float MS = 0.137;
+      vec3 macroA = textureGrad(tLayerAlbedo, vec3(muv * MS + 0.29, layer), mgx2 * MS, mgy2 * MS).rgb;
+      vec3 avgA = textureLod(tLayerAlbedo, vec3(0.5, 0.5, layer), 20.0).rgb;
+      float r = dot(macroA, vec3(0.3, 0.5, 0.2)) / max(dot(avgA, vec3(0.3, 0.5, 0.2)), 1e-3);
+      r = pow(r, li == 2 || li == 3 ? 1.7 : 1.3); // photo textures are flat at 40 m; rock and scree get a bit more
+      alb.rgb *= clamp(mix(1.0, r, 0.7), 0.5, 1.5);
+    }
+#endif
     albedoK[k] = alb.rgb;
     heightK[k] = alb.a;
     armK[k] = arm;
@@ -307,8 +389,11 @@ TerrainSurface terrainSurface(vec3 wp) {
   // ---- height-sharpened blend ----------------------------------------------------------------------
   vec4 hb;
   for (int k = 0; k < 4; k++) hb[k] = kw[k] * 1.6 + heightK[k] * uLayerParams[ki[k]].w;
-  float hmax = max(max(hb.x, hb.y), max(hb.z, hb.w)) - 0.22;
-  vec4 bw = max(hb - hmax, 0.0) * min(kw * 24.0, 1.0);
+  // Sharp height-driven transitions up close; wider, softer ones far away (where texture height can't show and
+  // hard edges would alias).
+  float soft = smoothstep(60.0, 900.0, dist);
+  float hmax = max(max(hb.x, hb.y), max(hb.z, hb.w)) - mix(0.22, 0.55, soft);
+  vec4 bw = max(hb - hmax, 0.0) * min(kw * mix(24.0, 6.0, soft), 1.0);
   bw /= max(bw.x + bw.y + bw.z + bw.w, 1e-5);
 
   vec3 albedo = vec3(0.0); vec3 n = vec3(0.0); vec3 arm = vec3(0.0);
@@ -330,7 +415,7 @@ TerrainSurface terrainSurface(vec3 wp) {
   // Grassy layers drift between lush and dry tones.
   float grassy = 0.0;
   for (int k = 0; k < 4; k++) if (ki[k] == 0 || ki[k] == 7) grassy += bw[k];
-  float dry = smoothstep(0.35, 0.8, nzB.b * 0.5 + nzA.g * 0.3 + macroVar * 0.4);
+  float dry = smoothstep(0.35, 0.8, nzB.g * 0.5 + nzA.g * 0.3 + macroVar * 0.4);
   albedo = mix(albedo, albedo * vec3(1.22, 1.08, 0.62), grassy * dry * 0.55);
 
   // ---- wetness (flow) and lake shore -------------------------------------------------------------
@@ -350,9 +435,13 @@ TerrainSurface terrainSurface(vec3 wp) {
 #endif
 
   // ---- far forest canopy shading -----------------------------------------------------------------
-  float ft = forest * smoothstep(uTerrainFx.y, uTerrainFx.z, dist);
+  // Crown-sized cells (~7 m) give the canopy dappled light/dark crowns and a ragged edge into clearings.
+  float crowns = tNoise(xz * (1.0 / 300.0) + 0.17).a; // A: cellular, ~6 m cells at this scale
+  float fEdge = smoothstep(0.2, 0.7, forest + (crowns - 0.5) * 0.7 + (nzA.g - 0.5) * 0.2);
+  float ft = fEdge * smoothstep(uTerrainFx.y, uTerrainFx.z, dist);
   if (ft > 0.0) {
     vec3 canopy = uCanopyColor * (0.75 + 0.5 * nzA.r) * mix(vec3(1.0), vec3(1.15, 1.1, 0.8), nzB.g * 0.5);
+    canopy *= mix(0.55, 1.35, crowns);
     albedo = mix(albedo, canopy, ft);
     rough = mix(rough, 0.92, ft);
     ao = mix(ao, 0.55, ft);
@@ -402,7 +491,7 @@ export function createTerrainMaterials(uniforms: TerrainUniforms, opts: TerrainS
     TERRAIN_K: Math.max(2, Math.min(4, Math.round(opts.layersPerPixel))),
   };
   if (opts.far) defines.TERRAIN_FAR = '';
-  if (opts.antiTile && !opts.far) defines.TERRAIN_ANTITILE = '';
+  if (opts.antiTile && !opts.far) { defines.TERRAIN_ANTITILE = ''; defines.TERRAIN_SPLAT_BICUBIC = ''; }
   if (opts.triplanar && !opts.far) defines.TERRAIN_TRIPLANAR = '';
   const key = `tarnwald-terrain:${JSON.stringify(defines)}`;
 

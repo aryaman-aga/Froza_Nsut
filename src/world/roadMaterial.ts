@@ -285,6 +285,7 @@ export function createRoadMaterials(o: RoadMaterialOptions): { road: MeshStandar
   if (o.terrain) {
     delete vergeUniforms.tRoadNoise;
     vergeDefs.ROAD_TERRAIN = '';
+    if (o.antiTile) vergeDefs.TERRAIN_SPLAT_BICUBIC = ''; // match the terrain's splat filtering at the skirt edge
     vergeDefs.TERRAIN_K = 2;
     vergePars = `${TERRAIN_FRAGMENT_PARS}\n${VERGE_PARS}`;
     Object.assign(vergeUniforms, o.terrain);

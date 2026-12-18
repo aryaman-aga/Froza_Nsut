@@ -594,7 +594,7 @@ export async function createTerrain(ctx: GameContext): Promise<GameSystem> {
         const o = presetShader(c, false);
         const defs = coreMats.material.defines as Record<string, unknown>;
         defs.TERRAIN_K = Math.max(2, Math.min(4, o.layersPerPixel));
-        if (o.antiTile) defs.TERRAIN_ANTITILE = ''; else delete defs.TERRAIN_ANTITILE;
+        if (o.antiTile) { defs.TERRAIN_ANTITILE = ''; defs.TERRAIN_SPLAT_BICUBIC = ''; } else { delete defs.TERRAIN_ANTITILE; delete defs.TERRAIN_SPLAT_BICUBIC; }
         if (o.triplanar) defs.TERRAIN_TRIPLANAR = ''; else delete defs.TERRAIN_TRIPLANAR;
         coreMats.material.needsUpdate = true;
       }
