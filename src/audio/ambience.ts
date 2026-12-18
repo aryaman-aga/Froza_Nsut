@@ -125,7 +125,8 @@ export class AmbienceVoice {
     return this.seed / 4294967296;
   }
 
-  update(ctx: GameContext, dt: number): void {
+  /** Reads only the camera and the world, so the live frame and the offline scenario can both drive it. */
+  update(ctx: Pick<GameContext, 'camera' | 'world'>, dt: number): void {
     const cam = ctx.camera.position;
     const t = this.ac.currentTime;
     this.timer -= dt;
