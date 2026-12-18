@@ -114,13 +114,13 @@ def rim_barrel_profile(W):
     ]
 
 
-def spoke_mesh(W, n_spokes=10, pair_gap_deg=7.0):
+def spoke_mesh(W, n_spokes=10, pair_gap_deg=8.5):
     """Twin-spoke concave face: 5 pairs. Each spoke is a swept rounded section from hub to rim."""
     h = W / 2
     verts, faces = [], []
     r0, r1 = 0.072, 0.236
     steps = 12
-    sec = [(-0.5, 0.0), (-0.5, 0.65), (-0.32, 0.95), (0.0, 1.0), (0.32, 0.95), (0.5, 0.65), (0.5, 0.0)]  # (w, depth)
+    sec = [(-0.5, 0.0), (-0.5, 0.78), (-0.43, 0.97), (-0.36, 1.0), (0.36, 1.0), (0.43, 0.97), (0.5, 0.78), (0.5, 0.0)]  # (w, depth): flat machined face, chamfered edges
     for p in range(n_spokes // 2):
         for s in (-1, 1):
             base_ang = 2 * math.pi * p / (n_spokes // 2) + math.pi / 2
@@ -129,9 +129,9 @@ def spoke_mesh(W, n_spokes=10, pair_gap_deg=7.0):
                 t = k / steps
                 r = r0 + (r1 - r0) * t
                 # concave face: x at the spoke's front surface
-                xf = h - 0.068 + 0.056 * (t ** 1.25) - 0.004 * math.sin(math.pi * t)
-                depth = 0.030 - 0.012 * t + 0.010 * max(0, t - 0.88) / 0.12
-                width = 0.030 - 0.009 * t + 0.016 * max(0.0, t - 0.86) ** 1.5 / 0.14 ** 1.5
+                xf = h - 0.054 + 0.042 * (t ** 1.25) - 0.003 * math.sin(math.pi * t)
+                depth = 0.028 - 0.010 * t + 0.010 * max(0, t - 0.88) / 0.12
+                width = 0.036 - 0.011 * t + 0.018 * max(0.0, t - 0.84) ** 1.5 / 0.16 ** 1.5
                 # twin spokes converge at the hub and split towards the rim
                 gap = math.radians(pair_gap_deg) * (0.35 + 0.65 * t)
                 ang = base_ang + s * gap / 2 * (1.0 if r > 0 else 0)

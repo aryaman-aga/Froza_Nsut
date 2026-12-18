@@ -35,7 +35,7 @@ FONT_URLS = {
     "BarlowSemiCondensed-SemiBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowsemicondensed/BarlowSemiCondensed-SemiBold.ttf",
     "Barlow-OFL.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowsemicondensed/OFL.txt",
 }
-VERSION = "t4"
+VERSION = "t6"
 
 LEATHER_TILE = 0.12      # metres per UV unit (interior.py uses the same numbers)
 ALCANTARA_TILE = 0.24
@@ -89,12 +89,12 @@ def tyre_normal(size=2048):
     a = (u - 0.25) / 0.25
     b = (v - 0.5) / 0.5
     r = 0.36 * np.hypot(a, b)                       # metres from the axle
-    ang = (np.arctan2(a, b) / (2 * math.pi)) % 1.0  # 0..1 around
+    ang = (-np.arctan2(a, b) / (2 * math.pi)) % 1.0  # 0..1 around (reads left to right from outside)
     side = np.zeros_like(r)
     # lettering band 0.296..0.326 m: big name twice, size/load index twice, small lines between
     SW, SH = 8192, 512
-    strip = _text_strip([("KALTENJOCH  SPORT", 0.13, 0.62), ("255/35 ZR20  96Y", 0.34, 0.5),
-                         ("KALTENJOCH  SPORT", 0.63, 0.62), ("275/35 ZR20  99Y", 0.84, 0.5)], SW, SH, fnt)
+    strip = _text_strip([("KALTENJOCH  SPORT", 0.13, 0.5), ("255/35 ZR20  96Y", 0.385, 0.40),
+                         ("KALTENJOCH  SPORT", 0.63, 0.5), ("255/35 ZR20  96Y", 0.885, 0.40)], SW, SH, fnt)
     strip = ndimage.gaussian_filter(strip, 1.2)
     small = _text_strip([("RADIAL TUBELESS   STEEL BELTED   TREAD 2 POLYESTER + 2 STEEL + 1 NYLON", 0.25, 0.5),
                          ("ROTATION  >>>   MADE IN TARNWALD   DOT X7K4 2526", 0.75, 0.5)], SW, 192, fnt)
@@ -181,6 +181,41 @@ def alcantara_normal(size=1024):
 
 
 # ----------------------------------------------------------------------------------------------
+# Brake disc (wheels.build_disc's planar UVs: centre (0.5, 0.5), 0.2 m radius = 0.5 UV)
+# ----------------------------------------------------------------------------------------------
+
+def disc_maps(size=1024):
+    rng = np.random.default_rng(23)
+    c = (np.arange(size) + 0.5) / size
+    U, V = np.meshgrid(c, 1.0 - c)
+    x, y = (U - 0.5) / 0.5 * 0.2, (V - 0.5) / 0.5 * 0.2
+    r = np.hypot(x, y)
+    a = np.arctan2(y, x)
+    ring = (r > 0.112) & (r < 0.192)
+    # machined friction ring: fine concentric streaks
+    streak = ndimage.gaussian_filter1d(rng.standard_normal(4096), 1.5)
+    s_r = np.interp(r, np.linspace(0, 0.2, 4096), streak)
+    alb = np.where(ring, 0.34 + 0.035 * s_r, 0.11)          # hat: dark anodised
+    H = np.where(ring, 0.15 * s_r, 0.0)
+    # cross-drilled holes on three radii, staggered, 30 per row; slightly chamfered
+    holes = np.zeros_like(r)
+    for k, rr in enumerate((0.130, 0.150, 0.170)):
+        n = 30
+        for j in range(n):
+            aj = 2 * math.pi * (j + k / 3.0) / n
+            d = np.hypot(x - rr * math.cos(aj), y - rr * math.sin(aj))
+            holes = np.maximum(holes, np.clip((0.0052 - d) / 0.0012, 0, 1))
+    alb = alb * (1 - holes) + 0.015 * holes
+    H -= 6.0 * holes
+    # a light heat tint band at the outer edge
+    tint = np.exp(-((r - 0.185) / 0.006) ** 2) * ring
+    rgb = np.stack([alb * (1 + 0.10 * tint), alb * (1 + 0.02 * tint), alb * (1 + 0.12 * tint)], -1)
+    srgb = np.where(rgb <= 0.0031308, rgb * 12.92, 1.055 * np.power(np.clip(rgb, 0, 1), 1 / 2.4) - 0.055)
+    albedo = (srgb * 255 + 0.5).clip(0, 255).astype(np.uint8)
+    return albedo, height_to_normal(H, strength=2.0, wrap=False)
+
+
+# ----------------------------------------------------------------------------------------------
 # Gauge fallback
 # ----------------------------------------------------------------------------------------------
 
@@ -217,10 +252,13 @@ def apply_textures(M, log=print):
         "leather": _save("leather_nor", leather_normal),
         "alcantara": _save("alcantara_nor", alcantara_normal),
         "gauge": _save("gauge_emit", gauge_fallback),
+        "disc_alb": _save("disc_alb", lambda: disc_maps()[0]),
+        "disc_nor": _save("disc_nor", lambda: disc_maps()[1]),
     }
     mats.attach_maps(M["Rubber"], normal=paths["rubber"], normal_strength=1.0)
     mats.attach_maps(M["Interior_Leather"], normal=paths["leather"], normal_strength=0.6)
     mats.attach_maps(M["Interior_Alcantara"], normal=paths["alcantara"], normal_strength=1.0)
     mats.attach_maps(M["GaugeScreen"], emissive=paths["gauge"])
+    mats.attach_maps(M["Disc"], albedo=paths["disc_alb"], normal=paths["disc_nor"])
     log("textures: " + ", ".join(p.name for p in paths.values()))
     return paths

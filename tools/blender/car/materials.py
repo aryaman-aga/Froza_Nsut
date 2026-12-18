@@ -96,7 +96,7 @@ def make_materials(paint=PAINT_GREY):
     M["Interior_Leather"] = m
 
     m, nt, p = _principled("Interior_Alcantara")
-    _set(p, base=(0.028, 0.028, 0.03), metallic=0.0, roughness=0.95, sheen=0.4, sheen_rough=0.5)
+    _set(p, base=(0.028, 0.028, 0.03), metallic=0.0, roughness=0.95, sheen=0.2, sheen_rough=0.5)
     M["Interior_Alcantara"] = m
 
     m, nt, p = _principled("Interior_Carbon")

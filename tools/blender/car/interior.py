@@ -263,8 +263,10 @@ def steering(M, parts_static):
     meshes.append(rim)
 
     # Hub pad (soft rounded box) facing the driver.
-    hub = hf_box("SteeringHub", support(list(np.linspace(-0.072, 0.072, 5)), 0.01), support(list(np.linspace(-0.058, 0.05, 5)), 0.01),
-                 -0.046, 0.0, lambda u, v, h: (u, v, h))
+    hu = support(list(np.linspace(-0.064, 0.064, 5)), 0.012)
+    hv = support(list(np.linspace(-0.05, 0.044, 5)), 0.012)
+    dome = np.array([[-0.046 + 0.012 * ((u / 0.064) ** 2 + (v / 0.05) ** 2) / 2 for v in hv] for u in hu])
+    hub = hf_box("SteeringHub", hu, hv, dome, 0.0, lambda u, v, h: (u, v, h))
     subdivide(hub, 2)
     mat1(hub, M["Interior_Plastic"])
     meshes.append(hub)
@@ -348,7 +350,7 @@ def seat(M, side, parts):
     back = hf_box(f"SeatBack_{side}", us, vs, top, -0.02, mp)
     subdivide(back, 2)
     assign(back, [M["Interior_Alcantara"], M["Interior_Leather"], M["Interior_Carbon"]],
-           lambda c, n: np.where(n @ fwd < -0.35, 2, np.where((np.abs(c[:, 0] - cx) < 0.115) & (n @ fwd > 0.6), 0, 1)))
+           lambda c, n: np.where((c - o) @ fwd < 0.03, 2, np.where((np.abs(c[:, 0] - cx) < 0.115) & (n @ fwd > 0.6), 0, 1)))
     parts.append(back)
 
 
@@ -359,7 +361,7 @@ def door_cards(M, parts):
     for s in (1, -1):
         top = np.array([[0.022 + arm(z, y) + (0.02 if 0.79 < y < 0.88 else 0.0) for y in ys] for z in zs])
         card = hf_box(f"DoorCard_{s}", zs, ys, top, -0.004, lambda u, v, h, s=s: (s * (0.797 - h), v, u))
-        subdivide(card, 2)
+        subdivide(card, 1)
         assign(card, [M["Interior_Plastic"], M["Interior_Leather"], M["Interior_Alcantara"]],
                lambda c, n: np.where((c[:, 1] > 0.585) & (c[:, 1] < 0.665) & (c[:, 2] > -0.6) & (c[:, 2] < 0.16), 1,
                                      np.where((c[:, 1] > 0.69) & (c[:, 1] < 0.785) & (np.abs(n[:, 0]) > 0.8), 2, 0)))
@@ -377,7 +379,7 @@ def console(M, parts):
     prof = [(-0.74, 0.585), (-0.40, 0.59), (-0.34, 0.53), (-0.1, 0.515), (0.15, 0.52), (0.30, 0.53), (0.46, 0.55)]
     top = np.array([[interp(prof, z) - 0.012 * (x / 0.12) ** 2 for z in zs] for x in xs])
     con = hf_box("Console", xs, zs, top, 0.20, lambda u, v, h: (u, h, v))
-    subdivide(con, 2)
+    subdivide(con, 1)
     assign(con, [M["Interior_Plastic"], M["Interior_Leather"]], lambda c, n: np.where((c[:, 2] < -0.37) & (n[:, 1] > 0.5), 1, 0))
     parts.append(con)
     xs2 = support(list(np.linspace(-0.095, 0.095, 3)), 0.008)
