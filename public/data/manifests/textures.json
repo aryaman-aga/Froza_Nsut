@@ -93,17 +93,17 @@
    "radiance": "sky/golden/env.png",
    "sun": {
     "direction": [
-     -0.689674,
-     0.221955,
-     0.689265
+     -0.668362,
+     0.326855,
+     0.668175
     ],
     "color": [
      1.0,
-     0.89431,
-     0.5799
+     0.80581,
+     0.57224
     ],
-    "illuminance": 3.75534,
-    "exposure": 0.88779
+    "illuminance": 7.81167,
+    "exposure": -0.61285
    }
   },
   "midday": {

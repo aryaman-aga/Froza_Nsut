@@ -279,7 +279,7 @@ const MAIN_LAYERS: LayerDef[] = [
   { n: 3, salt: 503, jitter: 0.35, margin: 4.0, prob: cliffProbability, pick: (e, r) => (r < 0.5 ? CLIFF_A : CLIFF_B), densityGain: () => 1 },
 ];
 const GROUND_LAYERS: LayerDef[] = [
-  { n: 28, salt: 601, jitter: 0.48, margin: 0.3, prob: groundProbability, pick: pickGround, densityGain: (d) => d },
+  { n: 40, salt: 601, jitter: 0.48, margin: 0.3, prob: groundProbability, pick: pickGround, densityGain: (d) => d },
 ];
 const CLIFF_A = SPECIES.findIndex((s) => s.id === 'cliff_a');
 const CLIFF_B = SPECIES.findIndex((s) => s.id === 'cliff_b');

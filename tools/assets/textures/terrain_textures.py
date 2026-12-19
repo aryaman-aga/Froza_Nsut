@@ -22,8 +22,8 @@ D = "textures/terrain/"
 SPECS = [
     SetSpec("grass", "forrest_ground_01", D + "grass", albedo=0.085, saturation=1.15, tint=(0.72, 1.0, 0.75),
             rough=(0.75, 1.0, 1.0, 0.0), notes="green meadow grass with twigs (2 m)"),
-    SetSpec("forest", "forrest_ground_03", D + "forest", albedo=0.065, saturation=0.85,
-            rough=(0.75, 1.0, 1.0, 0.0), notes="spruce/pine needle litter (2 m)"),
+    SetSpec("forest", "sparse_grass", D + "forest", albedo=0.07, saturation=0.95,
+            rough=(0.75, 1.0, 1.0, 0.0), notes="mossy forest floor with sparse grass (2 m): reads green under the canopy, not bare soil"),
     SetSpec("rock", "rock_boulder_dry", D + "rock", albedo=0.19, saturation=0.8,
             rough=(0.55, 0.95, 1.0, 0.0), notes="grey limestone with lichen (1.8 m)"),
     SetSpec("scree", "rocks_ground_01", D + "scree", albedo=0.17, saturation=0.85,

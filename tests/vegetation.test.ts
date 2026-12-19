@@ -17,8 +17,8 @@ describe('vegetation model choice', () => {
 describe('tree LOD bands', async () => {
   const { treeEnds } = await import('../src/vegetation/vegetation');
   it('follow the preset mesh distance and stay ordered', () => {
-    expect(treeEnds(160, 3).map(Math.round)).toEqual([19, 56, 128]);
-    expect(treeEnds(220, 3)[2]).toBeCloseTo(176);
+    expect(treeEnds(160, 3).map(Math.round)).toEqual([40, 96, 960]);
+    expect(treeEnds(220, 3)[2]).toBeCloseTo(1320);
     expect(treeEnds(110, 2).length).toBe(2);
   });
 });

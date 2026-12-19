@@ -44,6 +44,1090 @@
    },
    "castShadow": true
   },
+  "house_alpine_b": {
+   "file": "models/architecture.glb.png",
+   "node": "house_alpine_b",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      9.72,
+      4.9,
+      11.52
+     ],
+     "offset": [
+      0,
+      2.45,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.02,
+     -0.35,
+     -7.202
+    ],
+    "max": [
+     6.02,
+     9.845,
+     7.202
+    ]
+   },
+   "castShadow": true
+  },
+  "house_alpine_c": {
+   "file": "models/architecture.glb.png",
+   "node": "house_alpine_c",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      13.92,
+      7,
+      10.92
+     ],
+     "offset": [
+      0,
+      3.5,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -8.352,
+     -0.35,
+     -7.32
+    ],
+    "max": [
+     8.4,
+     11.348,
+     7.32
+    ]
+   },
+   "castShadow": true
+  },
+  "house_alpine_d": {
+   "file": "models/architecture.glb.png",
+   "node": "house_alpine_d",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      8.52,
+      4.35,
+      8.52
+     ],
+     "offset": [
+      0,
+      2.175,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -5.252,
+     -0.35,
+     -5.52
+    ],
+    "max": [
+     5.252,
+     7.99,
+     5.52
+    ]
+   },
+   "castShadow": true
+  },
+  "house_town_a": {
+   "file": "models/architecture.glb.png",
+   "node": "house_town_a",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      10.72,
+      8.8,
+      9.72
+     ],
+     "offset": [
+      0,
+      4.4,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -5.77,
+     -0.35,
+     -5.702
+    ],
+    "max": [
+     5.77,
+     14.328,
+     5.85
+    ]
+   },
+   "castShadow": true
+  },
+  "house_town_b": {
+   "file": "models/architecture.glb.png",
+   "node": "house_town_b",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      8.92,
+      8.8,
+      11.72
+     ],
+     "offset": [
+      0,
+      4.4,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -5.252,
+     -0.35,
+     -6.42
+    ],
+    "max": [
+     5.252,
+     14.125,
+     6.8
+    ]
+   },
+   "castShadow": true
+  },
+  "hotel_lake": {
+   "file": "models/architecture.glb.png",
+   "node": "hotel_lake",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      25.92,
+      12.5,
+      13.32
+     ],
+     "offset": [
+      0,
+      6.25,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -14.52,
+     -0.35,
+     -8.252
+    ],
+    "max": [
+     14.52,
+     16.119,
+     8.4
+    ]
+   },
+   "castShadow": true
+  },
+  "cafe_lake": {
+   "file": "models/architecture.glb.png",
+   "node": "cafe_lake",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      11.72,
+      3.5,
+      5.9
+     ],
+     "offset": [
+      0,
+      1.75,
+      -1.55
+     ]
+    },
+    {
+     "type": "box",
+     "size": [
+      11.8,
+      1.3,
+      3.15
+     ],
+     "offset": [
+      0,
+      0.65,
+      2.925
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.852,
+     -0.35,
+     -5.57
+    ],
+    "max": [
+     6.852,
+     7.849,
+     4.85
+    ]
+   },
+   "castShadow": true
+  },
+  "church": {
+   "file": "models/architecture.glb.png",
+   "node": "church",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      12.12,
+      8.6,
+      17.12
+     ],
+     "offset": [
+      0,
+      4.3,
+      -1.4
+     ]
+    },
+    {
+     "type": "box",
+     "size": [
+      5.5,
+      24,
+      5.5
+     ],
+     "offset": [
+      0,
+      12,
+      9.6
+     ]
+    },
+    {
+     "type": "box",
+     "size": [
+      9.2,
+      7.4,
+      4.6
+     ],
+     "offset": [
+      0,
+      3.7,
+      -12.2
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.702,
+     -0.35,
+     -14.95
+    ],
+    "max": [
+     6.702,
+     34.35,
+     12.7
+    ]
+   },
+   "castShadow": true
+  },
+  "farmhouse_a": {
+   "file": "models/architecture.glb.png",
+   "node": "farmhouse_a",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      15.92,
+      5.3,
+      12.52
+     ],
+     "offset": [
+      0,
+      2.65,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -9.42,
+     -0.35,
+     -7.752
+    ],
+    "max": [
+     9.42,
+     10.297,
+     7.752
+    ]
+   },
+   "castShadow": true
+  },
+  "farmhouse_b": {
+   "file": "models/architecture.glb.png",
+   "node": "farmhouse_b",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      13.72,
+      4.9,
+      11.72
+     ],
+     "offset": [
+      0,
+      2.45,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -8.152,
+     -0.35,
+     -7.42
+    ],
+    "max": [
+     8.152,
+     9.757,
+     7.42
+    ]
+   },
+   "castShadow": true
+  },
+  "barn_a": {
+   "file": "models/architecture.glb.png",
+   "node": "barn_a",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      17.72,
+      6.8,
+      23.72
+     ],
+     "offset": [
+      0,
+      3.4,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -9.9,
+     -0.06,
+     -12.82
+    ],
+    "max": [
+     9.9,
+     12.045,
+     12.82
+    ]
+   },
+   "castShadow": true
+  },
+  "barn_b": {
+   "file": "models/architecture.glb.png",
+   "node": "barn_b",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      13.72,
+      5.9,
+      17.72
+     ],
+     "offset": [
+      0,
+      2.95,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -7.9,
+     -0.06,
+     -9.82
+    ],
+    "max": [
+     7.9,
+     10.359,
+     9.82
+    ]
+   },
+   "castShadow": true
+  },
+  "hay_barn": {
+   "file": "models/architecture.glb.png",
+   "node": "hay_barn",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      5.92,
+      2.7,
+      7.92
+     ],
+     "offset": [
+      0,
+      1.35,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -3.45,
+     -0.35,
+     -4.52
+    ],
+    "max": [
+     3.45,
+     4.45,
+     4.52
+    ]
+   },
+   "castShadow": true
+  },
+  "garage_shed": {
+   "file": "models/architecture.glb.png",
+   "node": "garage_shed",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      5.92,
+      2.6,
+      6.92
+     ],
+     "offset": [
+      0,
+      1.3,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -3.552,
+     -0.35,
+     -4.02
+    ],
+    "max": [
+     3.552,
+     3.976,
+     4.02
+    ]
+   },
+   "castShadow": true
+  },
+  "chapel_wayside": {
+   "file": "models/architecture.glb.png",
+   "node": "chapel_wayside",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      3.82,
+      3.2,
+      4.72
+     ],
+     "offset": [
+      0,
+      1.6,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -2.2,
+     -0.35,
+     -2.87
+    ],
+    "max": [
+     2.2,
+     7.605,
+     2.87
+    ]
+   },
+   "castShadow": true
+  },
+  "mountain_hut": {
+   "file": "models/architecture.glb.png",
+   "node": "mountain_hut",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      13.72,
+      4.8,
+      9.52
+     ],
+     "offset": [
+      0,
+      2.4,
+      -1.3
+     ]
+    },
+    {
+     "type": "box",
+     "size": [
+      13.8,
+      0.12,
+      2.6
+     ],
+     "offset": [
+      0,
+      0.06,
+      4.7
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -8.32,
+     -0.35,
+     -7.552
+    ],
+    "max": [
+     8.32,
+     8.552,
+     6
+    ]
+   },
+   "castShadow": true
+  },
+  "boathouse_a": {
+   "file": "models/architecture.glb.png",
+   "node": "boathouse_a",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      6.72,
+      3.35,
+      11.72
+     ],
+     "offset": [
+      0,
+      1.175,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -3.9,
+     -1.4,
+     -6.72
+    ],
+    "max": [
+     4.55,
+     5.302,
+     6.72
+    ]
+   },
+   "castShadow": true
+  },
+  "boathouse_b": {
+   "file": "models/architecture.glb.png",
+   "node": "boathouse_b",
+   "category": "building",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      8.72,
+      5.45,
+      13.72
+     ],
+     "offset": [
+      0,
+      2.225,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -4.9,
+     -1.4,
+     -7.72
+    ],
+    "max": [
+     5.55,
+     8.051,
+     7.72
+    ]
+   },
+   "castShadow": true
+  },
+  "pier_straight_8m": {
+   "file": "models/architecture.glb.png",
+   "node": "pier_straight_8m",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      2.4,
+      0.3,
+      8
+     ],
+     "offset": [
+      0,
+      0.75,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.25,
+     -1.4,
+     -4
+    ],
+    "max": [
+     1.25,
+     1.06,
+     4
+    ]
+   },
+   "castShadow": true
+  },
+  "pier_end": {
+   "file": "models/architecture.glb.png",
+   "node": "pier_end",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      4,
+      0.3,
+      4
+     ],
+     "offset": [
+      0,
+      0.75,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -2.05,
+     -1.4,
+     -2
+    ],
+    "max": [
+     2.05,
+     2.211,
+     2.06
+    ]
+   },
+   "castShadow": true
+  },
+  "boat_rowboat": {
+   "file": "models/architecture.glb.png",
+   "node": "boat_rowboat",
+   "category": "boat",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      1.36,
+      0.7,
+      4.1
+     ],
+     "offset": [
+      0,
+      0.2,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -0.68,
+     -0.14,
+     -2.05
+    ],
+    "max": [
+     0.68,
+     0.63,
+     2.05
+    ]
+   },
+   "castShadow": true
+  },
+  "boat_sail_small": {
+   "file": "models/architecture.glb.png",
+   "node": "boat_sail_small",
+   "category": "boat",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      2.1,
+      2.05,
+      6.4
+     ],
+     "offset": [
+      0,
+      0.025,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.05,
+     -1,
+     -3.2
+    ],
+    "max": [
+     1.05,
+     8.92,
+     3.2
+    ]
+   },
+   "castShadow": true
+  },
+  "fountain_village": {
+   "file": "models/architecture.glb.png",
+   "node": "fountain_village",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      3.9,
+      0.75,
+      3.9
+     ],
+     "offset": [
+      0,
+      0.375,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -1.856,
+     -0.2,
+     -1.856
+    ],
+    "max": [
+     1.856,
+     2.98,
+     1.856
+    ]
+   },
+   "castShadow": true
+  },
+  "stone_wall_4m": {
+   "file": "models/architecture.glb.png",
+   "node": "stone_wall_4m",
+   "category": "prop",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 120
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 1200
+    }
+   ],
+   "colliders": [
+    {
+     "type": "box",
+     "size": [
+      4,
+      1.15,
+      0.6
+     ],
+     "offset": [
+      0,
+      0.575,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -2,
+     -0.2,
+     -0.3
+    ],
+    "max": [
+     2,
+     1.211,
+     0.3
+    ]
+   },
+   "castShadow": true
+  },
   "ravelle_gt": {
    "file": "models/ravelle_gt.glb.png",
    "category": "car",
@@ -1509,6 +2593,151 @@
    "castShadow": true,
    "wind": 0
   },
+  "fern": {
+   "file": "models/fern.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.643,
+     -0.013,
+     -0.581
+    ],
+    "max": [
+     0.643,
+     0.543,
+     0.581
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.7
+  },
+  "flower_celandine": {
+   "file": "models/flower_celandine.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.201,
+     -0.011,
+     -0.202
+    ],
+    "max": [
+     0.201,
+     0.184,
+     0.202
+    ]
+   },
+   "castShadow": false,
+   "wind": 1
+  },
+  "flower_dandelion": {
+   "file": "models/flower_dandelion.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.127,
+     -0.015,
+     -0.125
+    ],
+    "max": [
+     0.127,
+     0.136,
+     0.125
+    ]
+   },
+   "castShadow": false,
+   "wind": 1
+  },
+  "grass_tuft_a": {
+   "file": "models/grass_tuft_a.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.25,
+     -0.013,
+     -0.222
+    ],
+    "max": [
+     0.25,
+     0.408,
+     0.222
+    ]
+   },
+   "castShadow": false,
+   "wind": 1
+  },
+  "grass_tuft_b": {
+   "file": "models/grass_tuft_b.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.222,
+     -0.013,
+     -0.271
+    ],
+    "max": [
+     0.222,
+     0.492,
+     0.271
+    ]
+   },
+   "castShadow": false,
+   "wind": 1
+  },
   "rock_a": {
    "file": "models/rock_a.glb.png",
    "category": "rock",
@@ -1724,6 +2953,122 @@
    "castShadow": true,
    "wind": 0
   },
+  "shrub_a": {
+   "file": "models/shrub_a.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.807,
+     -0.024,
+     -0.795
+    ],
+    "max": [
+     0.807,
+     0.572,
+     0.792
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
+  "shrub_b": {
+   "file": "models/shrub_b.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.78,
+     -0.01,
+     -0.645
+    ],
+    "max": [
+     0.78,
+     1.702,
+     0.645
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
+  "shrub_c": {
+   "file": "models/shrub_c.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.321,
+     -0.017,
+     -0.449
+    ],
+    "max": [
+     0.321,
+     0.656,
+     0.449
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
+  "shrub_d": {
+   "file": "models/shrub_d.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.597,
+     -0.038,
+     -0.928
+    ],
+    "max": [
+     0.597,
+     0.717,
+     0.926
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
   "stone_small": {
    "file": "models/stone_small.glb.png",
    "category": "groundcover",
@@ -1833,6 +3178,182 @@
    "castShadow": true,
    "wind": 0
   },
+  "tree_beech": {
+   "file": "models/tree_beech.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.26,
+     "height": 6.08,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -7.325,
+     -0.3,
+     -7.517
+    ],
+    "max": [
+     7.386,
+     17.293,
+     7.449
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.9
+  },
+  "tree_birch": {
+   "file": "models/tree_birch.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.15,
+     "height": 8,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -4.162,
+     -0.3,
+     -3.924
+    ],
+    "max": [
+     3.984,
+     15.577,
+     3.849
+    ]
+   },
+   "castShadow": true,
+   "wind": 1.1
+  },
+  "tree_broadleaf_small": {
+   "file": "models/tree_broadleaf_small.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.13,
+     "height": 3.92,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -4.099,
+     -0.3,
+     -4.091
+    ],
+    "max": [
+     3.804,
+     8.28,
+     4.035
+    ]
+   },
+   "castShadow": true,
+   "wind": 1
+  },
+  "tree_cherry": {
+   "file": "models/tree_cherry.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.16,
+     "height": 4.38,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -5.049,
+     -0.3,
+     -4.874
+    ],
+    "max": [
+     4.871,
+     8.269,
+     4.983
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.8
+  },
   "tree_fir": {
    "file": "models/tree_fir.glb.png",
    "category": "tree",
@@ -1853,25 +3374,25 @@
    "colliders": [
     {
      "type": "cylinder",
-     "radius": 0.16,
+     "radius": 0.26,
      "height": 8,
      "offset": [
-      0.078,
       0,
-      -0.081
+      0,
+      0
      ]
     }
    ],
    "bounds": {
     "min": [
-     -3.209,
-     -0.08,
-     -3.595
+     -3.661,
+     -1.276,
+     -3.491
     ],
     "max": [
-     3.29,
-     18.844,
-     2.805
+     3.899,
+     21.61,
+     3.74
     ]
    },
    "castShadow": true,
@@ -1937,29 +3458,117 @@
    "colliders": [
     {
      "type": "cylinder",
-     "radius": 0.038,
-     "height": 8,
+     "radius": 0.087,
+     "height": 7,
      "offset": [
-      0.035,
       0,
-      0.007
+      0,
+      0
      ]
     }
    ],
    "bounds": {
     "min": [
-     -2.048,
-     -0.152,
-     -1.925
+     -2.018,
+     -0.806,
+     -1.91
     ],
     "max": [
-     2.243,
-     5.735,
-     2.076
+     1.933,
+     7.47,
+     1.944
     ]
    },
    "castShadow": true,
    "wind": 0.8
+  },
+  "tree_larch": {
+   "file": "models/tree_larch.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.239,
+     "height": 8,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -3.475,
+     -0.3,
+     -3.436
+    ],
+    "max": [
+     3.142,
+     20.6,
+     3.173
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.9
+  },
+  "tree_maple_autumn": {
+   "file": "models/tree_maple_autumn.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.22,
+     "height": 5.36,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.459,
+     -0.3,
+     -6.618
+    ],
+    "max": [
+     6.444,
+     14.612,
+     6.674
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.9
   },
   "tree_pine": {
    "file": "models/tree_pine.glb.png",
@@ -1981,25 +3590,25 @@
    "colliders": [
     {
      "type": "cylinder",
-     "radius": 0.16,
+     "radius": 0.282,
      "height": 8,
      "offset": [
-      0.078,
       0,
-      -0.081
+      0,
+      0
      ]
     }
    ],
    "bounds": {
     "min": [
-     -3.477,
-     -0.08,
-     -4.529
+     -4.345,
+     -0.3,
+     -4.323
     ],
     "max": [
-     4.089,
-     20.257,
-     3.763
+     4.551,
+     20.6,
+     4.502
     ]
    },
    "castShadow": true,
@@ -2065,25 +3674,25 @@
    "colliders": [
     {
      "type": "cylinder",
-     "radius": 0.078,
-     "height": 8,
+     "radius": 0.087,
+     "height": 6.5,
      "offset": [
-      -0.045,
       0,
-      0.009
+      0,
+      0
      ]
     }
    ],
    "bounds": {
     "min": [
-     -1.985,
-     -0.001,
-     -1.637
+     -1.917,
+     -0.3,
+     -1.787
     ],
     "max": [
-     1.808,
-     6.793,
-     1.889
+     1.709,
+     6.965,
+     1.724
     ]
    },
    "castShadow": true,
@@ -2184,17 +3793,17 @@
    "radiance": "sky/golden/env.png",
    "sun": {
     "direction": [
-     -0.689674,
-     0.221955,
-     0.689265
+     -0.668362,
+     0.326855,
+     0.668175
     ],
     "color": [
      1,
-     0.89431,
-     0.5799
+     0.80581,
+     0.57224
     ],
-    "illuminance": 3.75534,
-    "exposure": 0.88779
+    "illuminance": 7.81167,
+    "exposure": -0.61285
    }
   },
   "midday": {
@@ -2236,7 +3845,7 @@
  },
  "files": {
   "models/architecture.glb.png": {
-   "bytes": 4475466
+   "bytes": 5524114
   },
   "models/boulder_a.glb.png": {
    "bytes": 1073831
@@ -2252,6 +3861,21 @@
   },
   "models/deadwood_trunk.glb.png": {
    "bytes": 840651
+  },
+  "models/fern.glb.png": {
+   "bytes": 248285
+  },
+  "models/flower_celandine.glb.png": {
+   "bytes": 301729
+  },
+  "models/flower_dandelion.glb.png": {
+   "bytes": 352035
+  },
+  "models/grass_tuft_a.glb.png": {
+   "bytes": 501235
+  },
+  "models/grass_tuft_b.glb.png": {
+   "bytes": 194679
   },
   "models/ravelle_gt.glb.png": {
    "bytes": 1485294
@@ -2274,6 +3898,18 @@
   "models/rock_moss_c.glb.png": {
    "bytes": 605132
   },
+  "models/shrub_a.glb.png": {
+   "bytes": 406941
+  },
+  "models/shrub_b.glb.png": {
+   "bytes": 298715
+  },
+  "models/shrub_c.glb.png": {
+   "bytes": 332784
+  },
+  "models/shrub_d.glb.png": {
+   "bytes": 253505
+  },
   "models/stone_small.glb.png": {
    "bytes": 734656
   },
@@ -2283,29 +3919,47 @@
   "models/stump_b.glb.png": {
    "bytes": 1097295
   },
+  "models/tree_beech.glb.png": {
+   "bytes": 804289
+  },
+  "models/tree_birch.glb.png": {
+   "bytes": 294105
+  },
+  "models/tree_broadleaf_small.glb.png": {
+   "bytes": 734821
+  },
+  "models/tree_cherry.glb.png": {
+   "bytes": 799451
+  },
   "models/tree_fir.glb.png": {
-   "bytes": 3917777
+   "bytes": 1131749
   },
   "models/tree_fir_sapling.glb.png": {
    "bytes": 1062910
   },
   "models/tree_fir_young.glb.png": {
-   "bytes": 2157161
+   "bytes": 1068957
+  },
+  "models/tree_larch.glb.png": {
+   "bytes": 1084445
+  },
+  "models/tree_maple_autumn.glb.png": {
+   "bytes": 832236
   },
   "models/tree_pine.glb.png": {
-   "bytes": 3797134
+   "bytes": 873834
   },
   "models/tree_pine_sapling.glb.png": {
    "bytes": 944600
   },
   "models/tree_pine_young.glb.png": {
-   "bytes": 2074136
+   "bytes": 868438
   },
   "sky/golden/bg.jpg": {
-   "bytes": 598243
+   "bytes": 268685
   },
   "sky/golden/env.png": {
-   "bytes": 1312304
+   "bytes": 927190
   },
   "sky/midday/bg.jpg": {
    "bytes": 864207
@@ -2404,13 +4058,13 @@
    "bytes": 2968164
   },
   "textures/terrain/forest_albedo.webp": {
-   "bytes": 2561428
+   "bytes": 2250170
   },
   "textures/terrain/forest_arm.webp": {
-   "bytes": 1239828
+   "bytes": 945974
   },
   "textures/terrain/forest_normal.webp": {
-   "bytes": 2966994
+   "bytes": 2863600
   },
   "textures/terrain/grass_albedo.webp": {
    "bytes": 2064224
@@ -2449,34 +4103,34 @@
    "bytes": 1787128
   },
   "world/challenges.json": {
-   "bytes": 284233
+   "bytes": 284234
   },
   "world/height.png": {
-   "bytes": 13631010
+   "bytes": 14153090
   },
   "world/height_far.png": {
-   "bytes": 1651011
+   "bytes": 1650375
   },
   "world/map.webp": {
-   "bytes": 369392
+   "bytes": 359148
   },
   "world/masks.png": {
-   "bytes": 6091849
+   "bytes": 6380578
   },
   "world/placements.json": {
-   "bytes": 293371
+   "bytes": 217596
   },
   "world/roads.json": {
-   "bytes": 737800
+   "bytes": 737591
   },
   "world/splat0.png": {
-   "bytes": 3927532
+   "bytes": 4139496
   },
   "world/splat1.png": {
-   "bytes": 1374052
+   "bytes": 1441768
   },
   "world/world.json": {
-   "bytes": 16513
+   "bytes": 16519
   }
  },
  "catalog": {
@@ -2533,6 +4187,22 @@
     5,
     7,
     5
+   ],
+   "category": "tree"
+  },
+  "tree_maple_autumn": {
+   "size": [
+    11,
+    15,
+    11
+   ],
+   "category": "tree"
+  },
+  "tree_cherry": {
+   "size": [
+    9,
+    9,
+    9
    ],
    "category": "tree"
   },

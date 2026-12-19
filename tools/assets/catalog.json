@@ -71,6 +71,26 @@
    ],
    "source": "polyhaven:tree_small_02"
   },
+  "tree_maple_autumn": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    11,
+    15,
+    11
+   ],
+   "source": "blender (Poly Haven island_tree_02 leaves, recoloured)"
+  },
+  "tree_cherry": {
+   "by": "T4b",
+   "category": "tree",
+   "size": [
+    9,
+    9,
+    9
+   ],
+   "source": "blender (drawn blossoms, Poly Haven island_tree_02 bark)"
+  },
   "tree_birch": {
    "by": "T4b",
    "category": "tree",

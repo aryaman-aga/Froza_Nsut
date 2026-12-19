@@ -28,9 +28,9 @@ OURS = [k for k, v in CATALOG.items() if v.get("by") == "T4b"]
 
 # id -> module that builds it
 FAMILY = {
-    **{k: "conifers" for k in ("tree_fir", "tree_pine", "tree_fir_young", "tree_pine_young", "tree_fir_sapling", "tree_pine_sapling")},
-    **{k: "trees_procedural" for k in ("tree_birch", "tree_larch", "tree_beech")},
-    "tree_broadleaf_small": "broadleaf",
+    **{k: "conifers" for k in ("tree_fir_sapling", "tree_pine_sapling")},
+    **{k: "spruce" for k in ("tree_fir", "tree_pine", "tree_fir_young", "tree_pine_young", "tree_larch")},
+    **{k: "broadleaf" for k in ("tree_birch", "tree_beech", "tree_broadleaf_small", "tree_maple_autumn", "tree_cherry")},
     **{k: "plants" for k in ("shrub_a", "shrub_b", "shrub_c", "shrub_d", "fern", "grass_tuft_a", "grass_tuft_b",
                              "flower_dandelion", "flower_celandine", "moss_patch")},
     **{k: "rocks" for k in ("deadwood_trunk", "branches_dry", "stump_a", "stump_b", "rock_moss_a", "rock_moss_b", "rock_moss_c",

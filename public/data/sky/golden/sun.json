@@ -1,19 +1,19 @@
 {
  "direction": [
-  -0.689674,
-  0.221955,
-  0.689265
+  -0.668362,
+  0.326855,
+  0.668175
  ],
  "color": [
   1.0,
-  0.89431,
-  0.5799
+  0.80581,
+  0.57224
  ],
- "illuminance": 3.75534,
- "exposure": 0.88779,
- "elevationDeg": 12.824,
- "headingDeg": -45.017,
- "skyIrradiance": 0.52476,
+ "illuminance": 7.81167,
+ "exposure": -0.61285,
+ "elevationDeg": 19.078,
+ "headingDeg": -45.008,
+ "skyIrradiance": 1.2902,
  "removedRadiusDeg": 7.0,
- "source": "polyhaven:table_mountain_1_puresky (CC0)"
+ "source": "polyhaven:qwantani_late_afternoon_puresky (CC0)"
 }
