@@ -4,6 +4,24 @@ Written on 18 Dec 2026 by the cloud session that started the build. Read `CLAUDE
 
 **Since 19 Dec 2026, `TODO.md` is the work queue and `CLAUDE.md` the guide.** This file is background: where it disagrees with them, they win.
 
+## Status on 19 Dec 2026, evening: trees and road benches (on the owner's Windows PC)
+
+- **The project now also runs on Windows.** `.venv` (Python 3.13, bpy 5.3.1) is installed; use
+  `.venv/Scripts/python`. `tools/test/chromium.mjs` runs headless Chromium on the GPU through Direct3D 11.
+  `tools/cpu.sh` was not used: run heavy jobs one at a time, with `NUMBA_NUM_THREADS=12`.
+- **World:** full build with erosion is committed. Terrain noise now starts ~180 m from a road and the macro terrain
+  blends toward the roads over up to 220 m, so roads run on benches, not in 20-60 m trenches.
+  Road cut/fill banks below ~1600 m are grass, not rock (maps.py).
+- **Trees:** `src/vegetation/vegetation.ts` is live (see docs/progress/T9.md). Unbuilt species use stand-ins.
+- **Design:** the owner asked for a bold vision; a draft is in docs/superpowers/specs/2026-12-19-tarnwald-vision.md
+  (not approved).
+- **Next, by visible impact:**
+  1. Fuller conifers: the Poly Haven scans are sparse (see assets-src/previews/vegetation/conifers_lineup.png).
+  2. Tree impostors, then restore the plan's LOD bands; trim the 859k colliders to trees near roads or stream them.
+  3. Buildings: Vellhaven still shows placeholder boxes.
+  4. Light: warmer sun and longer shadows; motion blur.
+  5. Camera shot "pass_above" in the T8 smoke command renders black; not checked.
+
 ## Status on 19 Dec 2026: v0.1 tagged (driving only)
 
 Sections 1–3 are done; the task table in section 6 predates this. Read this first.
