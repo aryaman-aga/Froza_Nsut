@@ -2,6 +2,8 @@
 
 Written on 18 Dec 2026 by the cloud session that started the build. Read `CLAUDE.md` first for the project's standing rules.
 
+**Since 19 Dec 2026, `TODO.md` is the work queue and `CLAUDE.md` the guide.** This file is background: where it disagrees with them, they win.
+
 ## Status on 19 Dec 2026: v0.1 tagged (driving only)
 
 Sections 1–3 are done; the task table in section 6 predates this. Read this first.
@@ -21,7 +23,7 @@ Sections 1–3 are done; the task table in section 6 predates this. Read this fi
   - the owner hasn't yet listened to the engine sound or driven with a gamepad;
   - the Retina native size (2560×1664) hasn't been measured;
   - Chrome's Energy Saver caps every page at 30 fps on battery at 20% or less.
-- **Next, by the owner's decision:** the add-ons come before scenery and challenges. The owner asked for "the add-ons we talked about", read as batch 4. Run 16a–d together with 17a and 18a, then 17b, then 18b.
+- **Next:** `TODO.md`, in its order. It starts with leveling the roads with the ground beside them, then the add-ons (16a–d with 17a and 18a, then 17b, then 18b), then scenery and challenges.
 - **When the account's usage limit runs out:** stop and don't resume automatically. Pass `stopOnFailure: true` to tools/workflows/build.js.
 
 ## What happened
