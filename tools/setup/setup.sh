@@ -202,7 +202,9 @@ for (const [key, entry] of Object.entries(lock.packages ?? {})) {
   let have = null;
   try { have = read(path.join(key, 'package.json')).version; } catch {}
   if (have === entry.version) { count++; continue; }
-  if (have === null && (entry.optional || entry.devOptional) && !needed(entry)) continue;
+  // A missing optional package with no platform of its own only serves another optional package npm skipped
+  // (sharp's wasm32 build pulls in @emnapi/runtime and tslib), so it isn't needed either.
+  if (have === null && (entry.optional || entry.devOptional) && (!needed(entry) || !(entry.os || entry.cpu || entry.libc))) continue;
   problems.push(`${key.slice('node_modules/'.length)}: ${have ?? 'not installed'}, package-lock.json has ${entry.version}`);
 }
 const more = problems.length > 6 ? [`... and ${problems.length - 6} more`] : [];
