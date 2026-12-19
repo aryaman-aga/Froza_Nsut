@@ -40,7 +40,7 @@ from pngio import write_png  # noqa: E402
 
 PRESETS = {
     # heading = atan2(x, z): 0 = toward +Z (south), -90 = west. Golden: south-west, over the lake.
-    "golden": dict(source="table_mountain_1_puresky", heading=-45.0, mode="disc",
+    "golden": dict(source="qwantani_late_afternoon_puresky", heading=-45.0, mode="disc",
                    r_min=2.5, r_max=7.0, k_p99=12.0, k_mean=5.0),
     "midday": dict(source="kloofendal_48d_partly_cloudy_puresky", heading=-12.0, mode="disc",
                    r_min=2.5, r_max=7.0, k_p99=12.0, k_mean=5.0),

@@ -39,7 +39,7 @@ export class StaticLodGroup {
 
   constructor(
     readonly id: string,
-    readonly inst: Float32Array,
+    public inst: Float32Array,
     specs: LodLevelSpec[],
     shared: SharedUniforms,
     parent: Object3D,
@@ -150,6 +150,14 @@ export class StaticLodGroup {
     }
   }
   private counts: Int32Array | null = null;
+
+  /** Replace every instance (streamed ground cover); the next update re-assigns them. */
+  setInstances(inst: Float32Array): void {
+    this.inst = inst;
+    this.tiles = [];
+    this.buildTiles();
+    this.dirtyBands = true;
+  }
 
   get instanceCount(): number { return this.inst.length / ISTRIDE; }
 

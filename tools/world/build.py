@@ -127,8 +127,9 @@ def main() -> int:
     log("macro conformed to road corridors")
     rd, rfw, _ = M._road_dist(np.array([(r.xz[a, 0], r.xz[a, 1], r.xz[a + 1, 0], r.xz[a + 1, 1], p.footprint, 0)
                                         for r, p in zip(routes.values(), route_proxies(routes))
-                                        for a in range(len(r.xz) - 1)], dtype=np.float64), xs2, 80.0)
-    atten2 = smoothstep(rfw + 4.0, rfw + 70.0, rd)
+                                        for a in range(len(r.xz) - 1)], dtype=np.float64), xs2, 200.0)
+    # Wide calm zone: hills start ~180 m out, so roads run on benches instead of in trenches.
+    atten2 = smoothstep(rfw + 6.0, rfw + 180.0, rd)
     h2 = T.add_noise(h2, xs2, xs2, atten2, seed, finest=8.0 if not quick else 16.0)
     log(f"noise 2048^2: {h2.min():.0f}..{h2.max():.0f} m")
     if not quick:
@@ -243,8 +244,7 @@ def main() -> int:
 
     if not args.no_previews:
         import preview
-        preview.all_previews(hq, mres, edges, rp, placer, ch, ROOT / "assets-src" / "previews" / "world",
-                             quick=quick)
+        preview.all_previews(out, ROOT / "assets-src" / "previews" / "world")
         log("previews done")
     log("done")
     return 0

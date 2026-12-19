@@ -201,6 +201,151 @@
    "castShadow": true,
    "wind": 0.0
   },
+  "fern": {
+   "file": "models/fern.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.643,
+     -0.013,
+     -0.581
+    ],
+    "max": [
+     0.643,
+     0.543,
+     0.581
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.7
+  },
+  "flower_celandine": {
+   "file": "models/flower_celandine.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.201,
+     -0.011,
+     -0.202
+    ],
+    "max": [
+     0.201,
+     0.184,
+     0.202
+    ]
+   },
+   "castShadow": false,
+   "wind": 1.0
+  },
+  "flower_dandelion": {
+   "file": "models/flower_dandelion.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.127,
+     -0.015,
+     -0.125
+    ],
+    "max": [
+     0.127,
+     0.136,
+     0.125
+    ]
+   },
+   "castShadow": false,
+   "wind": 1.0
+  },
+  "grass_tuft_a": {
+   "file": "models/grass_tuft_a.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.25,
+     -0.013,
+     -0.222
+    ],
+    "max": [
+     0.25,
+     0.408,
+     0.222
+    ]
+   },
+   "castShadow": false,
+   "wind": 1.0
+  },
+  "grass_tuft_b": {
+   "file": "models/grass_tuft_b.glb.png",
+   "category": "groundcover",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 30
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 60
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.222,
+     -0.013,
+     -0.271
+    ],
+    "max": [
+     0.222,
+     0.492,
+     0.271
+    ]
+   },
+   "castShadow": false,
+   "wind": 1.0
+  },
   "rock_a": {
    "file": "models/rock_a.glb.png",
    "category": "rock",
@@ -416,6 +561,122 @@
    "castShadow": true,
    "wind": 0.0
   },
+  "shrub_a": {
+   "file": "models/shrub_a.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.807,
+     -0.024,
+     -0.795
+    ],
+    "max": [
+     0.807,
+     0.572,
+     0.792
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
+  "shrub_b": {
+   "file": "models/shrub_b.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.78,
+     -0.01,
+     -0.645
+    ],
+    "max": [
+     0.78,
+     1.702,
+     0.645
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
+  "shrub_c": {
+   "file": "models/shrub_c.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.321,
+     -0.017,
+     -0.449
+    ],
+    "max": [
+     0.321,
+     0.656,
+     0.449
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
+  "shrub_d": {
+   "file": "models/shrub_d.glb.png",
+   "category": "shrub",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 40
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 150
+    }
+   ],
+   "colliders": [],
+   "bounds": {
+    "min": [
+     -0.597,
+     -0.038,
+     -0.928
+    ],
+    "max": [
+     0.597,
+     0.717,
+     0.926
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.6
+  },
   "stone_small": {
    "file": "models/stone_small.glb.png",
    "category": "groundcover",
@@ -525,6 +786,182 @@
    "castShadow": true,
    "wind": 0.0
   },
+  "tree_beech": {
+   "file": "models/tree_beech.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.26,
+     "height": 6.08,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -7.325,
+     -0.3,
+     -7.517
+    ],
+    "max": [
+     7.386,
+     17.293,
+     7.449
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.9
+  },
+  "tree_birch": {
+   "file": "models/tree_birch.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.15,
+     "height": 8.0,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -4.162,
+     -0.3,
+     -3.924
+    ],
+    "max": [
+     3.984,
+     15.577,
+     3.849
+    ]
+   },
+   "castShadow": true,
+   "wind": 1.1
+  },
+  "tree_broadleaf_small": {
+   "file": "models/tree_broadleaf_small.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.13,
+     "height": 3.92,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -4.099,
+     -0.3,
+     -4.091
+    ],
+    "max": [
+     3.804,
+     8.28,
+     4.035
+    ]
+   },
+   "castShadow": true,
+   "wind": 1.0
+  },
+  "tree_cherry": {
+   "file": "models/tree_cherry.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.16,
+     "height": 4.38,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -5.049,
+     -0.3,
+     -4.874
+    ],
+    "max": [
+     4.871,
+     8.269,
+     4.983
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.8
+  },
   "tree_fir": {
    "file": "models/tree_fir.glb.png",
    "category": "tree",
@@ -545,25 +982,25 @@
    "colliders": [
     {
      "type": "cylinder",
-     "radius": 0.16,
-     "height": 8,
+     "radius": 0.26,
+     "height": 8.0,
      "offset": [
-      0.078,
       0,
-      -0.081
+      0,
+      0
      ]
     }
    ],
    "bounds": {
     "min": [
-     -3.209,
-     -0.08,
-     -3.595
+     -3.661,
+     -1.276,
+     -3.491
     ],
     "max": [
-     3.29,
-     18.844,
-     2.805
+     3.899,
+     21.61,
+     3.74
     ]
    },
    "castShadow": true,
@@ -629,29 +1066,117 @@
    "colliders": [
     {
      "type": "cylinder",
-     "radius": 0.038,
-     "height": 8,
+     "radius": 0.087,
+     "height": 7.0,
      "offset": [
-      0.035,
       0,
-      0.007
+      0,
+      0
      ]
     }
    ],
    "bounds": {
     "min": [
-     -2.048,
-     -0.152,
-     -1.925
+     -2.018,
+     -0.806,
+     -1.91
     ],
     "max": [
-     2.243,
-     5.735,
-     2.076
+     1.933,
+     7.47,
+     1.944
     ]
    },
    "castShadow": true,
    "wind": 0.8
+  },
+  "tree_larch": {
+   "file": "models/tree_larch.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.239,
+     "height": 8.0,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -3.475,
+     -0.3,
+     -3.436
+    ],
+    "max": [
+     3.142,
+     20.6,
+     3.173
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.9
+  },
+  "tree_maple_autumn": {
+   "file": "models/tree_maple_autumn.glb.png",
+   "category": "tree",
+   "lods": [
+    {
+     "node": "LOD0",
+     "maxDistance": 45
+    },
+    {
+     "node": "LOD1",
+     "maxDistance": 160
+    },
+    {
+     "node": "LOD2",
+     "maxDistance": 400
+    }
+   ],
+   "colliders": [
+    {
+     "type": "cylinder",
+     "radius": 0.22,
+     "height": 5.36,
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.459,
+     -0.3,
+     -6.618
+    ],
+    "max": [
+     6.444,
+     14.612,
+     6.674
+    ]
+   },
+   "castShadow": true,
+   "wind": 0.9
   },
   "tree_pine": {
    "file": "models/tree_pine.glb.png",
@@ -673,25 +1198,25 @@
    "colliders": [
     {
      "type": "cylinder",
-     "radius": 0.16,
-     "height": 8,
+     "radius": 0.282,
+     "height": 8.0,
      "offset": [
-      0.078,
       0,
-      -0.081
+      0,
+      0
      ]
     }
    ],
    "bounds": {
     "min": [
-     -3.477,
-     -0.08,
-     -4.529
+     -4.345,
+     -0.3,
+     -4.323
     ],
     "max": [
-     4.089,
-     20.257,
-     3.763
+     4.551,
+     20.6,
+     4.502
     ]
    },
    "castShadow": true,
@@ -757,25 +1282,25 @@
    "colliders": [
     {
      "type": "cylinder",
-     "radius": 0.078,
-     "height": 8,
+     "radius": 0.087,
+     "height": 6.5,
      "offset": [
-      -0.045,
       0,
-      0.009
+      0,
+      0
      ]
     }
    ],
    "bounds": {
     "min": [
-     -1.985,
-     -0.001,
-     -1.637
+     -1.917,
+     -0.3,
+     -1.787
     ],
     "max": [
-     1.808,
-     6.793,
-     1.889
+     1.709,
+     6.965,
+     1.724
     ]
    },
    "castShadow": true,
