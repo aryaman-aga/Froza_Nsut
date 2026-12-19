@@ -800,7 +800,7 @@ def conform_to_roads(h: np.ndarray, xs: np.ndarray, routes: dict, sampler, chunk
             starts.append(len(rows))
             for k in range(c0, c1):
                 m = max(mism[k], mism[k + 1])
-                Lc = min(110.0, 18.0 + 2.2 * m)
+                Lc = min(220.0, 25.0 + 3.5 * m)  # gentle side slopes: big mismatches blend over up to 220 m
                 rows.append((r.xz[k, 0], r.y[k], r.xz[k, 1], r.xz[k + 1, 0], r.y[k + 1], r.xz[k + 1, 1], fw, Lc,
                              1.0 if (skip[k] or skip[k + 1]) else 0.0))
             ends.append(len(rows))

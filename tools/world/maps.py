@@ -258,6 +258,9 @@ def build_maps(h_core: np.ndarray, edges, river_pts: np.ndarray, items: list, ca
     rock = np.maximum(rock, smoothstep(30.0, 38.0, slope) * smoothstep(1500, 1800, h))
     # lake bed: steep underwater slopes are rock
     rock = np.where(h < -1.0, smoothstep(20, 35, slope), rock)
+    # Road cut and fill banks (32-40 deg) are grassed, as on real alpine roads, not bare rock; high up they stay rock.
+    banks = smoothstep(rfw + 36.0, rfw + 12.0, rd) * smoothstep(1750.0, 1450.0, h)
+    rock *= 1.0 - 0.9 * banks
     rock_d = maximum_filter(rock, size=9)
     scree = smoothstep(18.0, 28.0, slope) * (1 - rock) * smoothstep(700, 1100, h) * np.clip(rock_d * 1.6, 0, 1)
     scree += 0.5 * smoothstep(1700, 2000, h) * (1 - rock) * smoothstep(12, 22, slope)
