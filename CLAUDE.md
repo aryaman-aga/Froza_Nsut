@@ -206,6 +206,7 @@ Measured on the owner's MacBook Air M2 (fanless, 60 Hz display).
 - **Order of work:** TODO.md first, in its order.
 - **Get as close to photo-real as possible,** even if loading is slower.
 - **Blender makes every model.** Code lays out the world from those models.
+- **Blender first for anything you can see.** Every model, building, roadside prop, grass, fern or rock clump, tree and distant-tree card, and every baked texture comes from headless Blender (`bpy`). Code places, lights and draws them, and never ships its own geometry as a final look. When an asset is missing, build it in Blender rather than keep a box or a stand-in.
 - **Open world, with solo challenges:** timed routes, speed traps and viewpoints. Traffic and a garage of five drivable cars were added later. Timed routes show a see-through ghost of your best run and stay fair: no new traffic enters the road ahead. No AI rivals, no multiplayer.
 - **Render resolution adapts to the machine.** It scales dynamically between native resolution and a floor, and is never forced to 4K. The game aims for the screen's refresh rate (120 Hz on ProMotion Macs). The owner plays in Chrome on a Mac.
 
