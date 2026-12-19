@@ -243,8 +243,7 @@ def main() -> int:
 
     if not args.no_previews:
         import preview
-        preview.all_previews(hq, mres, edges, rp, placer, ch, ROOT / "assets-src" / "previews" / "world",
-                             quick=quick)
+        preview.all_previews(out, ROOT / "assets-src" / "previews" / "world")
         log("previews done")
     log("done")
     return 0

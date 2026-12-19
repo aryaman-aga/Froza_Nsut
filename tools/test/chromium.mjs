@@ -19,16 +19,18 @@ export const { chromium } = createRequire(import.meta.url)('playwright');
 
 const SOFTWARE_GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
 const METAL_GL = ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--enable-webgl'];
+const D3D11_GL = ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-webgl'];
 
-/** 'gpu' on macOS, 'software' elsewhere or with TARNWALD_GL=software. */
+/** 'gpu' on macOS and Windows, 'software' elsewhere or with TARNWALD_GL=software. */
 export function glMode() {
   if (process.env.TARNWALD_GL === 'software') return 'software';
-  return process.platform === 'darwin' ? 'gpu' : 'software';
+  return process.platform === 'darwin' || process.platform === 'win32' ? 'gpu' : 'software';
 }
 
 /** Options for chromium.launch() in the given mode. */
 export function launchOptions(mode = glMode()) {
-  return mode === 'gpu' ? { channel: 'chromium', args: METAL_GL } : { args: SOFTWARE_GL };
+  if (mode !== 'gpu') return { args: SOFTWARE_GL };
+  return { channel: 'chromium', args: process.platform === 'win32' ? D3D11_GL : METAL_GL };
 }
 
 /** Launch headless Chromium for this platform. */
