@@ -31,6 +31,12 @@ export function modelFor(id: string, built: (id: string) => boolean): string | n
   return s && built(s) ? s : null;
 }
 
+/** Tree LOD band ends for the quality preset (plan: scaled by the mesh distance). */
+export function treeEnds(meshDistance: number, levels: number): number[] {
+  // shortcut: no impostors yet, so mesh bands stay short to hold the triangle budget in dense forest; restore the plan bands (0.3x, 1x) with impostors.
+  return [0.12 * meshDistance, 0.35 * meshDistance, 0.8 * meshDistance].slice(0, levels);
+}
+
 export async function createVegetation(ctx: GameContext): Promise<GameSystem> {
   const w = ctx.world;
   if (!w || !w.heights?.length) return nullSystem('vegetation(no world)');
@@ -72,7 +78,7 @@ export async function createVegetation(ctx: GameContext): Promise<GameSystem> {
   root.matrixAutoUpdate = false;
   ctx.scene.add(root);
   const shared = createSharedUniforms(ctx.env);
-  const groups: StaticLodGroup[] = [];
+  const groups: StaticLodGroup[] = [], treeGroups: StaticLodGroup[] = [];
   const colliderIds: number[] = [];
   const box = new Box3(), size = new Vector3();
 
@@ -91,7 +97,9 @@ export async function createVegetation(ctx: GameContext): Promise<GameSystem> {
     box.setFromObject(template).getSize(size);
     const foliage = entry?.category === 'tree' || entry?.category === 'shrub';
     const wind = windOptions(entry?.wind, size.y, specs[0].parts[0]?.geometry ?? null, foliage);
-    groups.push(new StaticLodGroup(id, inst, specs, shared, root, { dither: true, wind, tint: foliage ? 0.12 : 0.06, translucency: foliage ? 0.35 : 0 }));
+    const g = new StaticLodGroup(id, inst, specs, shared, root, { dither: true, wind, tint: foliage ? 0.12 : 0.06, translucency: foliage ? 0.35 : 0 });
+    if (entry?.category === 'tree') { treeGroups.push(g); g.setEnds(treeEnds(ctx.quality.treeMeshDistance, specs.length)); }
+    groups.push(g);
     for (const sp of entry?.colliders ?? []) {
       for (let i = 0; i < inst.length; i += ISTRIDE) {
         const c = colliderFor(sp, inst[i + 1], inst[i + 2], inst[i + 3], quatYaw(inst[i + 5], inst[i + 6], inst[i + 7], inst[i + 8]), inst[i + 4]);
@@ -109,6 +117,9 @@ export async function createVegetation(ctx: GameContext): Promise<GameSystem> {
       const p = c.camera.position;
       shared.uVegCam.value.copy(p);
       for (const g of groups) g.update(p.x, p.y, p.z);
+    },
+    applySettings(c: GameContext) {
+      for (const g of treeGroups) g.setEnds(treeEnds(c.quality.treeMeshDistance, g.levels.length));
     },
     dispose() {
       for (const g of groups) g.dispose();
